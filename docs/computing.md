@@ -1,85 +1,71 @@
-# Computing
+# Optional computational work
 
-## Integration comparison
+Script 07 contains the integration settings, examples and seeds directly.
+The examples are 02896, 01675 and 02263; stochastic methods use seeds
+101, 202 and 303. Every method evaluates the same analytically marginalized
+MZ likelihood with the primary fitted variance. These are integration checks,
+not complete four-model comparisons.
 
-`run_benchmarks.py` uses the same finalized two-dimensional marginalized MZ
-likelihood for every method, with the saved current primary variance. There is
-no separate background or intensity implementation in any sampler adapter.
-The default examples are 02896, 01675 and 02263. All sampler seeds are explicit;
-deterministic quadrature runs once per grid. Results include elapsed time,
-likelihood evaluations, evidence estimates, posterior samples/weights and peak
-process memory. Nested sampling accepts its documented dlogz options via
-`python -m paper benchmark --options '{"dlogz":0.1}' ...`. Increasing tolerance
-permits more numerical variation; compare estimates and posterior summaries
-with the refined grid before drawing conclusions. A budget failure is an error,
-not an ordinary completed result.
+Install optional Python samplers in the main environment:
 
-For Pigeons.jl parallel tempering, use Julia with PythonCall pointed to the
-same Python environment and the repository on PYTHONPATH:
+```sh
+python -m pip install -r requirements-integration.txt
+python scripts/07_computational_comparisons.py --part integration
+```
+
+Use `--methods primary_grid coarse_grid` or edit the settings in script 07 to
+run selected comparisons. Each integration run uses a fresh process and saves its evidence, weighted
+posterior, elapsed time, evaluation count and process memory. A fixed evaluation/time
+budget failing is an error, not a completed numerical result.
+
+The variance part uses a proper log-uniform prior over sigma2 from 1e-4 to 1e4.
+The grid/GL checks cover the full log-prior support with finer panels around
+the plug-in estimate, at 48 and 96 nominal variance nodes. Fine GL uses 64,000
+redshift-width evaluations per variance node; static Dynesty integrates all
+three remaining parameters. These are conditional redshift-uncertainty checks.
+They can be expensive and are separate from the primary fits.
+
+## Pigeons parallel tempering
+
+Julia and PythonCall must use the same Python environment as the main analysis.
+Prepare the optional Julia project once, then run the numbered script:
 
 ```sh
 export JULIA_PYTHONCALL_EXE="$(command -v python)"
 export JULIA_CONDAPKG_BACKEND=Null
-export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-julia --project=integration-julia -e 'using Pkg; Pkg.instantiate()'
-julia --project=integration-julia scripts/run_pigeons.jl \
-  results/prepared/01675.csv results/primary/01675 results/benchmarks/pigeons/seed-101/01675 101 10
+julia --project=optional/pigeons -e 'using Pkg; Pkg.instantiate()'
+python scripts/07_computational_comparisons.py --part pigeons
 ```
 
-The paper setting uses ten chains and ten rounds. Repeat the declared objects/seeds for the comparison. Inspect round trips,
-directional evidence estimates and repeated-seed agreement; fixed rounds alone
-do not establish convergence. The Julia bridge evaluates the same Python target.
+The bridge is in `optional/pigeons/`. Script 07 runs ten chains and ten rounds
+for each object/seed. Inspect round trips, directional evidence and repeated-seed
+agreement; a fixed number of rounds does not establish convergence.
 
-The variance comparison integrates a log-uniform prior over sigma2 between
-1e-4 and 1e4, using four-point Gauss-Legendre rules on log-variance panels covering the full
-prior support, with finer panels around the plug-in estimate. This usually gives
-48 nodes; the 96-node check doubles each panel's resolution. Fine GL uses the
-64,000-point redshift-width rule and interpolates its marginal density to spacing
-0.00025 for HPD construction. Static nested sampling also integrates variance
-with the same proper prior. Repeat with more
-variance nodes to assess numerical stability. It compares conditional MZ
-redshift uncertainty; it is not an assessment of four-model detection under a
-continuous variance prior.
+## Runtime panel
 
-## Matched fitting times
+The timing part uses the fixed 20-object uniform sample in `data/timing_panel.csv`.
+Each spectrum runs in a fresh process. MELDz includes variance estimation and
+all four models; template fitting uses eight workers and CWT-LS uses one.
+Existing timing fits are rejected so resumed work cannot masquerade as a new
+measurement. Report CWT detections and non-detections separately, because it
+skips least-squares fitting for non-detections. Record the hardware/worker context
+when comparing cluster and laptop times. Script 08 combines the three timing files.
 
-The panel in data/timing_panel.csv is a uniform sample of 20 spectra, seed
-20261121. Every method receives these same prepared inputs. Use fresh output
-directories and run each command in the appropriate environment:
+## Running subsets or using a cluster
+
+The scripts accept `--objects` to run a fixed subset. Script 04 interprets these
+as source-galaxy IDs and fits all generated cases for those sources. A simulation
+preview must use its own empty results directory and is excluded from full-study
+reporting. Example:
 
 ```sh
-python scripts/run_timing.py --prepared results/prepared --output results/timing --method meldz --workers 8
-python scripts/run_timing.py --prepared results/prepared --output results/timing --method template --workers 8
-# In meldz-paper-cwt:
-python scripts/run_timing.py --prepared results/prepared --output results/timing --method cwt --workers 1
+MELDZ_RESULTS=/path/to/preview python scripts/02_fit_models.py --objects 02896 --workers 1
 ```
 
-Fit timers exclude output export and include native worker startup. CWT-LS is
-serial and skips least-squares fitting when no candidate survives; report its
-detection/non-detection times separately. Record hardware, operating system,
-environment and allocated workers. To add timing tables to a report, concatenate
-the three *_timings.csv files into one CSV and pass it as --timings. Full-cohort
-times are available directly in primary/competitor summaries; keep the hardware
-and allocation context when comparing cluster and laptop measurements.
+On a cluster, invoke the same scripts for disjoint object lists under the site's
+scheduler. Do not generate the simulation registry concurrently in multiple
+jobs. There is no automatic submission/controller layer in this repository.
 
-## Optional Slurm arrays
-
-The ordinary CLI also accepts --task-index. No controller, automatic scheduler
-submission or site-specific account is required. For example:
-
-```sh
-export PAPER_ROOT="$PWD"
-export PYTHON="$(command -v python)"
-export PREPARED="$PWD/results/prepared"
-export OUTPUT="$PWD/results/primary"
-export TASK_OFFSET=0
-sbatch --account=YOUR_ACCOUNT --partition=YOUR_PARTITION --array=0-499%64 scripts/array.sbatch
-```
-
-Use offsets 0,500,...,3000 with array lengths 500,...,392 to cover all 3,392
-objects if the site's array-size limit requires it. To run a sensitivity,
-set STAGE=sensitivity and OUTPUT to results/sensitivity and pass
-`--primary results/primary --variant NAME` after the sbatch script. Use the same
-pattern for predictive checks, competitors, simulation manifests and benchmarks.
-Do not infer completion from an empty scheduler queue: report aggregation checks
-that all expected scientific outputs exist. Retry only failed/missing indices.
+Script 08 writes `computational_coverage.csv` against the declared objects,
+settings and seeds. Review this before treating partial comparisons or timing
+panels as a complete computational study.

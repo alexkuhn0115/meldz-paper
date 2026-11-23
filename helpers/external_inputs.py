@@ -8,13 +8,15 @@ from astropy.io import fits
 from astropy.table import Table
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, required=True)
-    parser.add_argument("--catalog", type=Path, required=True)
-    parser.add_argument("--survey-list", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def prepare_external(data_dir, catalog, survey_list, output):
+    from types import SimpleNamespace
+
+    args = SimpleNamespace(
+        data_dir=Path(data_dir),
+        catalog=Path(catalog),
+        survey_list=Path(survey_list),
+        output=Path(output),
+    )
     root = Path(__file__).resolve().parents[1]
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = pd.read_csv(root / "data/cohort.csv", dtype={"object_id": str})
@@ -58,7 +60,3 @@ def main():
         "PASSAGE|NIRISS", case=False, regex=True
     )
     result.to_csv(args.output / "cosmos.csv", index=False)
-
-
-if __name__ == "__main__":
-    main()

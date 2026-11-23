@@ -228,26 +228,8 @@ def primary_figures(frame, primary, prepared, output, ppc=None, competitors=None
         if competitors:
             for ax, method in zip(axes.flat[len(components) :], ["cwt", "template"]):
                 folder = Path(competitors) / method / row.object_id
-                curve = pd.read_csv(folder / "model.csv")
-                record = read_json(folder / "summary.json")
-                ax.errorbar(
-                    data.wavelength,
-                    data.flux,
-                    yerr=2 * data.err,
-                    fmt=".",
-                    ms=2,
-                    lw=0.4,
-                    c=".5",
-                )
-                split_curve(ax, data, curve.model, color="black")
-                _, hp = setup_model(data)
-                for wave in hp.lab * (1 + record["z_map"]):
-                    if data.wavelength.min() < wave < data.wavelength.max():
-                        ax.axvline(wave, c=".5", ls="--", lw=0.5)
-                ax.set_title(f"{method}: z = {record['z_map']:.4f}")
-                ax.set(
-                    xlabel="Observed wavelength (micrometers)", ylabel="Extracted flux"
-                )
+                plot_automated_fit(ax, data, folder, method)
+
         fig.tight_layout()
         save(fig, output, "disagreement_ppc_" + row.object_id)
 
@@ -454,3 +436,23 @@ def catalog_pdf(frame, output):
             fig.tight_layout()
             pdf.savefig(fig)
             plt.close(fig)
+
+
+def plot_automated_fit(ax, data, folder, method):
+    """A competitor can legitimately decline to return an emission-line fit."""
+    folder = Path(folder)
+    record = read_json(folder / "summary.json")
+    ax.errorbar(
+        data.wavelength, data.flux, yerr=2 * data.err, fmt=".", ms=2, lw=0.4, c=".5"
+    )
+    if method == "cwt" and not record["detected"]:
+        ax.set_title("No CWT-LS detection")
+    else:
+        curve = pd.read_csv(folder / "model.csv")
+        split_curve(ax, data, curve.model, color="black")
+        _, hp = setup_model(data)
+        for wave in hp.lab * (1 + record["z_map"]):
+            if data.wavelength.min() < wave < data.wavelength.max():
+                ax.axvline(wave, c=".5", ls="--", lw=0.5)
+        ax.set_title(f"{method}: z = {record['z_map']:.4f}")
+    ax.set(xlabel="Observed wavelength (micrometers)", ylabel="Extracted flux")

@@ -4,11 +4,11 @@ import unittest
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from paper.common import cohort, configuration, complete, read_json
-from paper.primary import fit_one, load_fit
-from paper.sensitivity import reweight
-from paper.reports import wilson
-from paper.simulation_noise import generate_case
+from helpers.common import cohort, configuration, complete, read_json
+from helpers.primary import fit_one, load_fit
+from helpers.sensitivity import reweight
+from helpers.reports import wilson
+from helpers.simulation_noise import generate_case
 
 
 def spectrum():
@@ -95,7 +95,7 @@ class WorkflowTests(unittest.TestCase):
 
 class IntegrationContractTests(unittest.TestCase):
     def test_grid_options_override_defaults(self):
-        from paper.benchmark import integration
+        from helpers.benchmark import integration
 
         config = configuration()
         config.update(redshift_step=0.5, feature_step=0.1, workers=1)
@@ -116,29 +116,8 @@ class IntegrationContractTests(unittest.TestCase):
 
 
 class CliContractTests(unittest.TestCase):
-    def test_prior_and_illustration_commands_do_not_require_fitted_results(self):
-        from paper.__main__ import main
-
-        with tempfile.TemporaryDirectory() as directory:
-            for command in ["prior-profiles", "illustration"]:
-                with (
-                    self.subTest(command=command),
-                    self.assertRaises(FileNotFoundError),
-                ):
-                    main(
-                        [
-                            command,
-                            "--prepared",
-                            directory,
-                            "--output",
-                            directory,
-                            "--objects",
-                            "02169",
-                        ]
-                    )
-
     def test_external_matches_preserve_shared_target_and_independence_screen(self):
-        from paper.external import match
+        from helpers.external import match
 
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
@@ -174,7 +153,7 @@ class CliContractTests(unittest.TestCase):
 
 class SimulationScopeTests(unittest.TestCase):
     def test_generation_cannot_truncate_existing_case_registry(self):
-        from paper.simulations import generate
+        from helpers.simulations import generate
 
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
@@ -191,7 +170,7 @@ class SimulationScopeTests(unittest.TestCase):
             self.assertEqual(before, (output / "cases.csv").read_bytes())
 
     def test_non_source_object_is_not_an_empty_successful_study(self):
-        from paper.simulations import generate
+        from helpers.simulations import generate
 
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "simulation source"):
@@ -200,7 +179,7 @@ class SimulationScopeTests(unittest.TestCase):
 
 class VarianceRuleTests(unittest.TestCase):
     def test_log_variance_rule_covers_proper_prior(self):
-        from paper.variance import variance_rule, LOWER, UPPER
+        from helpers.variance import variance_rule, LOWER, UPPER
 
         for center in [LOWER, 0.5, UPPER]:
             for nodes in [48, 96]:
@@ -211,7 +190,7 @@ class VarianceRuleTests(unittest.TestCase):
                 self.assertAlmostEqual(np.dot(np.log(points), weights), 0.0, places=10)
 
     def test_variance_integration_exports_normalized_redshift_posterior(self):
-        from paper.variance import variance_integration
+        from helpers.variance import variance_integration
 
         config = configuration()
         config.update(redshift_step=0.5, feature_step=0.1, workers=1)
@@ -232,16 +211,16 @@ class VarianceRuleTests(unittest.TestCase):
 class RepositoryContractTests(unittest.TestCase):
     def test_owned_python_files_parse(self):
         import ast
-        from paper.common import ROOT
+        from helpers.common import ROOT
 
-        for folder in ["paper", "scripts", "tests"]:
+        for folder in ["helpers", "scripts", "tests"]:
             for path in (ROOT / folder).rglob("*.py"):
                 if "vendor" not in path.parts:
                     with self.subTest(path=str(path.relative_to(ROOT))):
                         ast.parse(path.read_text(), filename=str(path))
 
     def test_declared_panels_and_benchmark_methods(self):
-        from paper.common import ROOT
+        from helpers.common import ROOT
 
         sources = pd.read_csv(ROOT / "data/simulation_sources.csv", dtype=str)
         panel = pd.read_csv(ROOT / "data/timing_panel.csv", dtype=str)
@@ -249,7 +228,11 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertEqual(panel.object_id.nunique(), 20)
         self.assertTrue(set(sources.object_id).issubset(set(cohort().object_id)))
         self.assertTrue(set(panel.object_id).issubset(set(cohort().object_id)))
-        matrix = read_json(ROOT / "config/benchmarks.json")
+        import runpy
+
+        matrix = runpy.run_path(str(ROOT / "scripts/07_computational_comparisons.py"))[
+            "INTEGRATION"
+        ]
         self.assertEqual(
             {v["method"] for v in matrix.values()},
             {"grid", "gauss", "dynesty", "dynesty_dynamic", "particles"},

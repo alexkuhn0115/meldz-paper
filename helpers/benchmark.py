@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import platform
+import os
 import resource
 import time
 import numpy as np
@@ -47,7 +48,7 @@ def integration(data, primary, output, method, config, seed=101, options=None):
         settings = options
     else:
         raise ValueError(
-            "Unknown integration method; Pigeons uses scripts/run_pigeons.jl"
+            "Unknown integration method; Pigeons uses optional/pigeons/run.jl"
         )
     result, native = runner(target, seed=seed, run_id="final-model", options=settings)
     from .integration.results import write_run_result
@@ -57,6 +58,7 @@ def integration(data, primary, output, method, config, seed=101, options=None):
     write_json(
         output / "resources.json",
         {
+            "process_id": os.getpid(),
             "peak_memory_bytes": int(
                 peak if platform.system() == "Darwin" else peak * 1024
             ),
@@ -69,3 +71,20 @@ def integration(data, primary, output, method, config, seed=101, options=None):
 
 
 from .variance import variance_integration
+
+
+def integration_fresh_process(
+    data, primary, output, method, config, seed=101, options=None
+):
+    """Each ru_maxrss measurement belongs to this run, not a previous method."""
+    from multiprocessing import get_context
+
+    process = get_context("spawn").Process(
+        target=integration, args=(data, primary, output, method, config, seed, options)
+    )
+    process.start()
+    process.join()
+    if process.exitcode != 0:
+        raise RuntimeError(
+            f"Integration failed: {method}, seed {seed}, output {output}"
+        )

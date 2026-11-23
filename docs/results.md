@@ -1,43 +1,43 @@
 # Results map
 
-The commands in the README cover the results below. Analytical derivations in
+The numbered scripts in the README cover the results below. Analytical derivations in
 Supplement A Sections S.1–S.4 are implemented in the separate MELDz package;
 they do not require an additional experiment. Figures are regenerated from
 clean-format inputs/results rather than copied from the manuscript.
 
 ## Figures
 
-| Document | Figure artifact | Command | Generator |
+| Document | Figure artifact | Script | Generator |
 |---|---|---|---|
-| Main | `02896_spectrum_line_identifications.pdf` | `report` | `paper/figures.py` |
-| Main | `simulated_redshift_posterior_current.pdf` | `illustration` | `paper/illustration.py` |
-| Main | `redshift_comparison_strong_support.pdf` | `report` | `paper/supplement_figures.py` |
-| Main | `redshift_MAP_coverage_histograms.pdf` | `report` | `paper/figures.py` |
-| Main | `01675_mode_comparison.pdf` | `report` | `paper/figures.py` |
-| Main | `free_feature_safeguards.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `HPD_all_detections_expert.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `HPD_all_detections_nonexpert.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `simulation_scatter_baseline.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `simulation_generating_pairs_02406.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `simulation_break_false_report.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `prior_balmer_profiles.pdf` | `prior-profiles` | `paper/figures.py` |
-| Supplement A | `sensitivity_intensity_maps.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_intensity_width_ratios.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_redshift_prior_maps.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_redshift_prior_width_ratios.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_background_maps.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_background_width_ratios.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `sensitivity_profile_width_ratios.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `threshold_agreement.pdf` | `report` | `paper/supplement_figures.py` |
-| Supplement A | `residual_assessment.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `disagreement_ppc_00211.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `disagreement_ppc_01107.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `disagreement_ppc_01675.pdf` | `report` | `paper/figures.py` |
-| Supplement A | `disagreement_ppc_03102.pdf` | `report` | `paper/figures.py` |
+| Main | `02896_spectrum_line_identifications.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Main | `simulated_redshift_posterior_current.pdf` | `06_predictive_checks.py --part illustration` | `helpers/illustration.py` |
+| Main | `redshift_comparison_strong_support.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Main | `redshift_MAP_coverage_histograms.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Main | `01675_mode_comparison.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Main | `free_feature_safeguards.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `HPD_all_detections_expert.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `HPD_all_detections_nonexpert.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `simulation_scatter_baseline.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `simulation_generating_pairs_02406.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `simulation_break_false_report.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `prior_balmer_profiles.pdf` | `06_predictive_checks.py --part priors` | `helpers/figures.py` |
+| Supplement A | `sensitivity_intensity_maps.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_intensity_width_ratios.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_redshift_prior_maps.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_redshift_prior_width_ratios.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_background_maps.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_background_width_ratios.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `sensitivity_profile_width_ratios.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `threshold_agreement.pdf` | `08_make_tables_and_figures.py` | `helpers/supplement_figures.py` |
+| Supplement A | `residual_assessment.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `disagreement_ppc_00211.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `disagreement_ppc_01107.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `disagreement_ppc_01675.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
+| Supplement A | `disagreement_ppc_03102.pdf` | `08_make_tables_and_figures.py` | `helpers/figures.py` |
 
-`config/artifacts.json` gives the corresponding output paths. Primary plots
+Figures keep the artifact names listed above. Primary plots
 require all prepared observations; comparison, simulation and sensitivity plots
-require those optional result roots passed to `report`. The simulation break
+require those optional result roots passed to `08_make_tables_and_figures.py`. The simulation break
 example is selected from detected background-only controls with an injected break.
 
 ## Tables and numerical discussion
@@ -80,3 +80,23 @@ is applied to primary and alternative four-model probabilities.
 After a full rerun, check this map against the manuscript before replacing
 numbers. New simulations use the declared seeds directly; finite Monte Carlo
 samples and stochastic MVN integration can cause small numerical differences.
+
+## Reading the analysis in order
+
+1. **01** reads the fixed cohort and prepares the observed inputs.
+2. **02** evaluates the primary four-model analysis.
+3. **03** fits both competitors, checks CWT thresholds/rankings, and matches the
+   independent external redshifts.
+4. **04** covers all paired simulations, including controls and stronger departures.
+5. **05** covers every intensity, background, profile and numerical-grid alternative,
+   plus model/redshift prior and cutoff reweighting.
+6. **06** covers modal and conditional predictive checks, prior draws and the
+   simulated detection/posterior illustration.
+7. **07** covers quadrature, nested sampling, SMC, parallel tempering, variance
+   integration and the matched runtime panel.
+8. **08** scores completed results and exports the tables/figures, Supplement B
+   catalog and Supplement C atlas. Supplement D is the source and input guidance.
+
+Numerical/scoring routines live in `helpers/`; the statistical construction
+remains in MELDz. Figures are regenerated from the declared calculations and
+may differ in layout or finite Monte Carlo draws from the submitted artifacts.

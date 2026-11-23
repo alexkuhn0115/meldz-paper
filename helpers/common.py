@@ -27,8 +27,11 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def configuration(path=None):
-    return read_json(path or ROOT / "config/analysis.json")
+def configuration():
+    from copy import deepcopy
+    from settings import ANALYSIS
+
+    return deepcopy(ANALYSIS)
 
 
 def cohort():
@@ -45,7 +48,7 @@ def environment():
         except importlib.metadata.PackageNotFoundError:
             versions[name] = "source checkout"
     versions["meldz"] = getattr(meldz, "__version__", versions["meldz"])
-    expected = read_json(ROOT / "config/package.json")
+    expected = read_json(ROOT / "data/package_version.json")
     return {
         "python": platform.python_version(),
         "packages": versions,
@@ -93,7 +96,7 @@ def verify_package():
     """Require the pinned implementation, without depending on a Git checkout."""
     import meldz
 
-    expected = read_json(ROOT / "config/package.json")
+    expected = read_json(ROOT / "data/package_version.json")
     root = Path(meldz.__file__).resolve().parent
     actual = {name: sha(root / name) for name in expected["source_sha256"]}
     if (
@@ -101,6 +104,25 @@ def verify_package():
         or getattr(meldz, "__version__", None) != expected["version"]
     ):
         raise RuntimeError(
-            "Install the MELDz revision recorded in config/package.json before running the paper"
+            "Install the MELDz revision recorded in data/package_version.json before running the paper"
         )
     return actual
+
+
+def select_ids(ids, requested=None):
+    """Keep the declared order and fail on mistyped object IDs."""
+    ids = list(ids)
+    if requested is None:
+        return ids
+    missing = set(requested) - set(ids)
+    if missing:
+        raise ValueError(f"IDs outside this analysis: {sorted(missing)}")
+    return [oid for oid in ids if oid in requested]
+
+
+def read_spectrum(folder, object_id):
+    return pd.read_csv(
+        Path(folder) / (object_id + ".csv"),
+        dtype={"object_id": str},
+        float_precision="round_trip",
+    )

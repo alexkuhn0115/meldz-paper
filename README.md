@@ -1,194 +1,112 @@
-# MELDz paper reproduction
+# MELDz paper analyses
 
-Code for **Bayesian emission-line detection and galaxy redshift estimation for
-large-scale surveys**. The workflow starts with extracted PASSAGE spectra and
-uses one finalized four-model specification throughout. Statistical calculations
-live in the separate `meldz` package; this repository contains the paper's study
-design, competitors, experiments, scoring, figures and catalogs.
+Read the scripts in numerical order. Each script shows the inputs, choices,
+analysis loops and outputs for that part of the paper. The statistical model
+itself is implemented in the separate `meldz` package.
 
-## Install
+```text
+settings.py                  paths and primary analysis choices
+scripts/01_prepare_data.py
+scripts/02_fit_models.py
+scripts/03_compare_methods.py
+scripts/04_run_simulations.py
+scripts/05_check_sensitivity.py
+scripts/06_predictive_checks.py
+scripts/07_computational_comparisons.py
+scripts/08_make_tables_and_figures.py
+helpers/                     fitting, scoring, plotting and competitor routines
+data/                        cohort labels, study panels and package version
+```
 
-Use Python 3.11. Install the package revision recorded in `config/package.json`,
-then this repository:
+There is no paper package to install and no general command dispatcher. Run the
+scripts from this directory. Sensitivity alternatives are written in script 05;
+computational settings are written in script 07. Edit shared choices in
+`settings.py`. Do not change `meldz` internals for a paper-specific alternative.
+
+## Setup and data
+
+Use Python 3.11. Create the environment, then install the separate finalized
+MELDz checkout (version 0.2.0, commit `5560b43`):
 
 ```sh
 conda env create -f environment.yml
 conda activate meldz-paper
-# Obtain the separate meldz repository, then check out the recorded commit.
-python -m pip install -e /path/to/meldz
-python -m pip install -e .
+python -m pip install -e /path/to/meldz-finalized
+```
+
+The source revision and checksums are recorded in `data/package_version.json`.
+The `requirements*.txt` files record dependency versions. Optional integration
+methods use `requirements-integration.txt`. CWT-LS needs the separate
+`environment-cwt.yml` environment because the released detector uses an older
+SciPy wavelet interface; it does not need MELDz installed.
+
+Supply spectra and the external catalog separately, then edit their paths in
+`settings.py`. No observed spectra are included. See [data inputs](docs/data.md)
+and [sharing notes](docs/sharing.md) before making the repository public.
+Generated files go in `results/`, which is excluded from Git.
+
+## Run the analysis
+
+Without `--objects`, cohort-wide steps use the full declared sample. Start with
+steps 01 and 02 on `--objects 02896` to check an installation. Scripts can read
+saved results without rerunning earlier computations. Per-object fits resume
+when the inputs and settings match. Use a new results directory for a changed
+scientific specification; `MELDZ_RESULTS` can override the results root.
+
+```sh
+# Main data and fits
+python scripts/01_prepare_data.py
+python scripts/02_fit_models.py
+python scripts/03_compare_methods.py --method template
+python scripts/03_compare_methods.py --method external
+# In the CWT environment: runs the primary and SNR 7/10 checks
+python scripts/03_compare_methods.py --method cwt
+
+# Simulations: generate once in an empty directory, then fit each method
+python scripts/04_run_simulations.py --part generate
+python scripts/04_run_simulations.py --part fit --method meldz
+python scripts/04_run_simulations.py --part fit --method template
+# In the CWT environment:
+python scripts/04_run_simulations.py --part fit --method cwt
+
+# Sensitivity and predictive checks
+python scripts/05_check_sensitivity.py
+python scripts/06_predictive_checks.py --part modal
+python scripts/06_predictive_checks.py --part conditional
+python scripts/06_predictive_checks.py --part priors
+python scripts/06_predictive_checks.py --part illustration
+
+# Computational comparisons; see docs/computing.md for optional dependencies
+python scripts/07_computational_comparisons.py --part integration
+python scripts/07_computational_comparisons.py --part variance
+python scripts/07_computational_comparisons.py --part pigeons
+python scripts/07_computational_comparisons.py --part timing --method meldz
+python scripts/07_computational_comparisons.py --part timing --method template
+# In the CWT environment:
+python scripts/07_computational_comparisons.py --part timing --method cwt
+
+# Tables, figures, redshift catalog and spectrum atlas
+python scripts/08_make_tables_and_figures.py
+```
+
+Script 08 lists optional studies whose results are not present. Cohort analyses
+require complete supplied fits; optional computational runs can be partial and
+are labeled in `computational_coverage.csv`. `--partial` permits an explicitly marked small
+primary preview. Prior-profile and illustration figures are written by script
+06; the other figures and tables are written by script 08. The
+[results map](docs/results.md) covers every main and supplementary analysis.
+Human inspection judgments are recorded separately; they are not automated truth.
+
+The computational comparisons use the finalized model throughout. They do not
+retain earlier prior allocations or a separate dip-model update stage. Cluster
+execution is optional; it is not needed to understand or run the scripts.
+
+## Checks
+
+```sh
 python -m unittest discover -s tests
 ```
 
-The files in `data/` contain the fixed 3,392-object study cohort, public reference
-labels, raw-file checksums, the 274 simulation sources, the 20-object timing
-panel, and explicitly recorded visual assessments. Raw FITS and external catalog
-products are supplied separately; see [data inputs](docs/data.md). Put these in
-`inputs/` or elsewhere. Large generated files go in `results/`; both directories
-are excluded from Git. There are no machine-specific paths in the analysis code.
-
-The `requirements*.txt` files record the Python versions used for the checks.
-They can be used to constrain a fresh installation; the optional sampler set is
-separate from the core analysis.
-
-CWT-LS uses a separate environment because the released detector needs SciPy's
-older wavelet interface:
-
-```sh
-conda env create -f environment-cwt.yml
-# Use that environment's Python for the CWT commands below.
-```
-
-## Run in order
-
-The commands below run from this directory. Set `RAW` to the directory containing
-`Par028_*.spec1D.fits`. Every fitting command requires an explicit `--all`,
-`--objects ...`, or `--task-index N`. Start with `--objects 02896` before using
-`--all`. Jobs within a spectrum use eight workers by default; `--workers 1`
-selects serial fitting. BLAS threads are limited to one per worker.
-
-### 1. Prepare the measured spectra
-
-```sh
-python -m paper prepare --data-dir "$RAW" --output results/prepared --all
-```
-
-This verifies raw-file checksums and reads combined Grizli flux minus its
-contamination estimate, with the published wavelength windows and errors.
-The cohort is fixed by `data/cohort.csv`; changing model settings never changes it.
-This starts from extracted products, not detector-image reprocessing.
-
-### 2. Fit all four models and obtain the primary redshift posteriors
-
-```sh
-python -m paper fit --prepared results/prepared --output results/primary --all
-```
-
-One call evaluates MB, MF, MD and MZ with a shared variance estimated under MZ.
-Each object has `summary.json`, its conditional redshift posterior, three HPD
-sets and the two free-feature grids. These supply every subsequent stage.
-Re-running the same command resumes completed compatible objects. Changed
-inputs/settings or damaged completed payloads cause an informative error; use
-a new output directory when changing the scientific specification.
-
-### 3. Fit the automated competitors and match external redshifts
-
-```sh
-python -m paper competitor --prepared results/prepared --method template --output results/competitors/template --all
-# Run these commands in meldz-paper-cwt:
-python -m paper competitor --prepared results/prepared --method cwt --output results/competitors/cwt --all
-python -m paper competitor --prepared results/prepared --method cwt --snr 7 --output results/competitors/cwt_snr7 --all
-python -m paper competitor --prepared results/prepared --method cwt --snr 10 --output results/competitors/cwt_snr10 --all
-# Return to meldz-paper:
-python scripts/prepare_external.py --data-dir "$RAW" --catalog "$COSMOS_FITS" --survey-list "$COSMOS_SURVEYS" --output results/external-inputs
-python -m paper match --targets results/external-inputs/positions.csv --catalog results/external-inputs/cosmos.csv --output results/external.csv
-```
-
-All methods receive identical prepared measurements. CWT-LS uses the released
-PASSAGE routines adapted to the same line inventory, with its fast-fit setting.
-The nominal SNR 7 and 10 comparisons rerun detection at those thresholds.
-Seed fits also retain the restricted single-feature ranking, and candidate counts
-retain the any-width comparison, for the additional S.6.1.2 checks. Template fitting
-has no detection rule; it assigns a redshift to every input. External matching
-uses a 0.3-arcsecond radius, documented quality/independence flags and an explicit
-ambiguity screen. See [data inputs](docs/data.md) and [third-party code](docs/third-party.md).
-
-### 4. Generate and analyze the simulations
-
-```sh
-python -m paper simulate --prepared results/prepared --output results/simulated --all
-python -m paper fit --prepared results/simulated --cases results/simulated/cases.csv --output results/simulation-fits/meldz --all
-python -m paper competitor --prepared results/simulated --cases results/simulated/cases.csv --method template --output results/simulation-fits/template --all
-# In meldz-paper-cwt:
-python -m paper competitor --prepared results/simulated --cases results/simulated/cases.csv --method cwt --output results/simulation-fits/cwt --all
-```
-
-Generate once in an empty output directory. A small `--objects` preview uses a
-separate directory and is marked as a preview; it cannot enter a full-study
-report. Parallel task indices apply to the subsequent fitting stages.
-
-Generating means are newly fitted template mixtures at PASSAGE reference
-redshifts, not draws from MELDz priors. Ten line-containing and ten background-only
-replicates per source give 2,740 of each. Mild departures allocate two replicates
-per source to each of five settings; stronger structural and combined departures
-use the same declared design. Controls are evaluated by MELDz and CWT-LS only.
-Each paired spectrum uses a fixed seed determined by source, regime and replicate.
-This workflow generates the design directly; it needs no pre-existing fits.
-
-### 5. Run sensitivity checks
-
-```sh
-python scripts/run_sensitivity.py --prepared results/prepared --primary results/primary --output results/sensitivity --all
-python -m paper reweight --prepared results/prepared --primary results/primary --output results/reweighted --all
-```
-
-`config/sensitivity.json` lists each intentional change. Prior/grid checks retain
-the primary variance; background/profile checks re-estimate it. Every likelihood
-refit evaluates all four models. Model probabilities, redshift priors and reporting
-cutoffs are reweighted from primary results without unnecessary refitting.
-
-### 6. Generate predictive checks and prior profiles
-
-```sh
-python -m paper ppc --prepared results/prepared --primary results/primary --output results/ppc --all
-python -m paper ppc --prepared results/prepared --primary results/primary --output results/conditional-ppc --component MZ --objects 00004 00018 01168 02263 02585
-python -m paper prior-profiles --prepared results/prepared --output results/prior-profiles --objects 02169
-python -m paper illustration --prepared results/prepared --output results/illustration --objects 02896
-```
-
-Field-wide diagnostics use the highest-probability model, independently of the
-reporting cutoff. Conditional MZ examples stay separate. Checks start with 5,000
-draws and retry with 20,000 if the 1,000-effective-draw requirement is not met.
-The prior profiles use exact rejection from the constrained intensity prior;
-they include the separate No Balmer comparison. The illustration supplies two
-fixed-seed examples of conditional redshift distributions versus model evidence.
-
-### 7. Run computational comparisons
-
-Install optional Python samplers with `python -m pip install -e '.[integration]'`.
-All methods use the finalized, marginalized MZ target and the primary variance.
-
-```sh
-python scripts/run_benchmarks.py --prepared results/prepared --primary results/primary --output results/benchmarks
-python scripts/run_variance.py --prepared results/prepared --primary results/primary --output results/variance
-```
-
-The benchmark script includes primary/coarse grids, Gauss-Legendre quadrature,
-nested sampling, and SMC, with three declared seeds. Pigeons parallel tempering
-and the separate matched-runtime panel are described in
-[computing](docs/computing.md). Variance integration evaluates conditional redshift
-uncertainty, not a full four-model variance-prior comparison. No benchmark uses
-an earlier model specification.
-
-### 8. Rebuild tables, figures, catalogs and the atlas
-
-```sh
-python -m paper report --primary results/primary --prepared results/prepared \
-  --competitors results/competitors --external results/external.csv \
-  --sensitivity results/sensitivity --reweighted results/reweighted \
-  --simulation-fits results/simulation-fits --simulation-cases results/simulated/cases.csv \
-  --ppc results/ppc --benchmarks results/benchmarks --variance results/variance \
-  --output results/report
-python -m paper atlas --prepared results/prepared --primary results/primary \
-  --ppc results/ppc --output results/report/spectrum-atlas.pdf
-```
-
-Reports use complete cohorts and reject missing scientific fits. `--allow-partial`
-is available explicitly for a small primary preview; its report is marked partial.
-CSV tables have TeX counterparts. Catalog B is written as all-object and
-reported-object CSVs with explicit HPD intervals; the atlas covers detections
-and expert-selected non-detections. Plots are saved as PDF and PNG.
-[Results map](docs/results.md) connects these outputs to all main and supplementary
-results. Reports can be regenerated from saved clean-format outputs without
-repeating fits; distribute those outputs as a separate archive if desired.
-
-## Scope and validation
-
-This is a fresh, linear implementation of the finalized scientific workflow,
-not a replay of revision history. A full rerun has **not** been performed here.
-Full-cohort numerical agreement and all optional sampler/runtime measurements
-must be checked before replacing submitted numerical results. Randomized
-multivariate-normal integration and Monte Carlo simulations need not be bitwise
-identical across machines. Tests and executed checks are recorded in
-[verification](docs/verification.md). The manuscript and existing analysis
-working directories are not modified by this repository.
+See [verification](docs/verification.md) for executed checks and remaining full
+reruns. This copy reorganizes the workflow; it does not replace the manuscript's
+results with a new full analysis. The source layout is the numbered-script version; local inputs and results are kept separately.

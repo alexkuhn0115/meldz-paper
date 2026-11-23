@@ -5,7 +5,7 @@
 Supply the combined Par028 `spec1D.fits` products used by the PASSAGE analysis
 (Huberty et al., 2026) and its expert-redshift catalog. The paper begins with
 these Grizli-extracted spectra; image reduction/extraction is outside this
-reproduction. The software does not download or redistribute the raw images.
+reproduction. No raw images or observed spectra are bundled with this repository.
 
 `data/cohort.csv` fixes the study IDs, spectrum filenames, raw FITS SHA-256
 checksums, expert selection, quality flag and reference redshift. There are
@@ -29,7 +29,7 @@ inspection judgments; these do not alter detection decisions or define truth.
 ## Independent COSMOS matches
 
 Use Khostovan et al. (2026), COSMOS spectroscopic compilation, first release,
-ApJS 282, 6, DOI 10.3847/1538-4365/ae1cb9. `scripts/prepare_external.py` reads the unique-source FITS release, its survey
+ApJS 282, 6, DOI 10.3847/1538-4365/ae1cb9. Script 03 (`--method external`) reads the unique-source FITS release, its survey
 lookup, and target RA/DEC from the primary FITS headers. It uses quality flags
 3 and 4 and excludes survey names/references containing PASSAGE or NIRISS.
 It writes two normalized CSV files:

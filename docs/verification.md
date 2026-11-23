@@ -1,70 +1,58 @@
-# Verification
+# Verification and reruns
 
-Checked on 22 November 2026 with MELDz 0.2.0, revision
-`5560b439ea3379811235cc73dd7df7bbbdb85da7`.
+This is a reorganization of the clean finalized workflow into eight numbered
+scripts and shared helpers. It uses MELDz 0.2.0, commit `5560b43`, with the same
+model defaults and intentional experimental alternatives as the previous copy.
 
-## Executed
+The previous workflow passed 147 package tests and bounded checks of fitting,
+CWT/template comparisons, simulations, predictive checks, integration adapters,
+reports and the atlas. Those checks are useful provenance, not a claim that
+every full scientific analysis was rerun from this copy.
 
-- MELDz: all 147 tests passed. These include finalized component allocations,
-  retained spline knots, exact and inequality constraints, four-model probabilities,
-  shared variance, predictive sampling, and native wavelength-cell averaging.
-- Paper repository: all 13 tests passed. These check the frozen cohort and panels,
-  fit/resume/integrity behavior, paired simulation seeds, simulation-generation
-  boundaries, external-match ambiguity, CLI contracts, grid overrides, variance
-  integration, and syntax of every owned Python module.
-- Read actual extracted spectra through the data-preparation stage. A fresh
-  primary fit of 02896 used the full 0.001 redshift and 0.000375-micrometer
-  free-feature grids, eight workers and all four models. It returned MAP 1.870.
-  A separate comparison with the finalized manuscript fit differed by less than
-  0.0002 in each log evidence and approximately 3e-9 in the MZ probability.
-- Template fitting and released CWT-LS completed on the same prepared 02896
-  observations. CWT-LS returned redshift 1.8716659; its candidate/ranking records
-  and fitted curve were checked.
-- Generated the complete 60-case paired design for one declared simulation
-  source. This is explicitly a preview, not a completed simulation study.
-- Ran a small-grid integration CLI check and a bounded variance-integration
-  test. Static/dynamic Dynesty and Particles also completed toy-target adapter
-  checks with finite evidence estimates and normalized posterior weights.
-- Generated one modal-model predictive check, partial report, catalog, individual
-  fit, and atlas. The predictive smoke check used 30 draws and disabled the
-  production ESS requirement; it does not validate the production Monte Carlo
-  precision. The normal study configuration retains 5,000/20,000 draws and
-  the 1,000-effective-draw requirement.
-- Rendered and inspected representative report and atlas plots, and checked the
-  multi-component fit layout. Verified the pinned package sources and local
-  documentation links. Checked source formatting and Git whitespace.
+Checks of the simplified copy are recorded after implementation below. Manuscript files and the MELDz package are not modified. The tests use synthetic
+measurements; no observed spectra are committed for validation.
 
-The source package is pinned by version and SHA-256, not by a machine-specific
-checkout path. No previous fit files are inputs to the fresh workflow.
+A full 3,392-object rerun, every sensitivity/simulation/PPC experiment, the three
+astronomical integration/variance benchmarks, Pigeons and the 20-object timing
+panel still require full rerunning before replacing publication numbers.
+Optional sampler checks alone do not establish convergence on the real targets.
+Installation in fresh environments should also be checked independently.
 
-## Still requires full rerunning
+Run the automated checks with `python -m unittest discover -s tests`.
 
-The 3,392-object cohort, all sensitivity variants, full simulation study, full
-predictive checks, integration/variance comparisons on the three stated spectra,
-Pigeons runs, and the 20-object runtime panel have not been rerun end to end
-from this repository. The Julia bridge has not been executed in this check.
-Optional samplers were checked as adapters, not as convergence demonstrations
-on the astronomical targets. Installation into brand-new environments likewise
-remains a useful independent reproducibility check.
+## Executed for this copy
 
-Consequently this repository supplies a clean implementation and verified small
-examples, rather than a newly reproduced set of publication numbers. Before
-replacing manuscript results, rerun the declared studies and compare numerical
-summaries using `docs/results.md`. Computational and variance experiments now use
-the same finalized model as the main analysis. Newly generated illustrative and
-simulation spectra follow the declared seeds; their finite-sample results need
-not reproduce earlier random draws exactly. Plot formatting is regenerated from
-the numerical outputs and may differ from the submitted layout.
+- All 17 tests pass: the retained numerical/manifest checks, safe help commands
+  for all eight scripts, direct Python settings, valid CWT non-detection panels,
+  partial runtime-panel labeling, and fresh-process integration measurements.
+- Primary settings, all 25 sensitivity alternatives and all nine Python
+  integration settings match the previous repository exactly. Numerical helper
+  formulas were retained; the changes are organization, settings access, entry
+  scripts, the reviewed non-detection display and per-run process isolation.
+- Script 02 completed the full primary grid for observed spectrum 02896. MAP
+  redshift 1.870 and fitted variance were unchanged from the previous clean
+  workflow. The largest paired log-evidence difference was approximately 0.00027,
+  consistent with the stochastic MVN calculation; this is not a timing benchmark.
+- Script 03 completed template fitting and CWT at all three thresholds on 02896.
+  A bounded 30-draw modal predictive check supplied a partial report and atlas
+  through script 08. The production draw/ESS settings were not reduced in source.
+- Representative PDF/PNG report outputs were rendered in the predecessor
+  workflow; this copy's report and atlas generated successfully. Full visual
+  comparison of every final publication figure remains part of the full rerun.
+- SHA-256 checks confirm all 86 tracked files in the original meldz-paper
+  directory are unchanged. No raw inputs, generated fits or development source
+  archives were copied into this source tree.
 
-## Repeat the automated checks
+Review identified and fixed three issues: legitimate CWT non-detections no longer
+require a fitted curve, partial computational studies have explicit coverage
+labels, and integration runs use fresh processes for meaningful peak-memory
+measurements. These corrections do not modify the inferential model.
 
-```sh
-# From the separate meldz checkout, in its environment:
-python -m unittest discover -s tests
-# From this repository after installing the pinned package:
-python -m unittest discover -s tests
-```
 
-Raw inputs, generated outputs, development environments and run logs are excluded
-from the source repository. Existing manuscript and analysis working directories
-were not edited, and nothing was pushed or published.
+## Source replacement
+
+On 23 November 2026, the numbered-script source replaced the earlier layout in
+`meldz-paper`. The earlier tracked source was backed up separately before
+replacement. The existing Git history/remotes and ignored local inputs/results
+were preserved. The original-file checks above describe verification before this
+authorized replacement, rather than a claim that the earlier layout is current.

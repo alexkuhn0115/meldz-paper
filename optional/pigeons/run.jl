@@ -2,13 +2,13 @@ for variable in ["OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "
     ENV[variable] = "1"
 end
 using PythonCall, Pigeons, Random
-include(joinpath(@__DIR__, "..", "integration-julia", "src", "MeldzPigeonsBridge.jl"))
+include(joinpath(@__DIR__, "src", "MeldzPigeonsBridge.jl"))
 using .MeldzPigeonsBridge
 length(ARGS) >= 3 || error("Usage: run_pigeons.jl prepared.csv primary-folder output-folder [seed] [rounds]")
 np = pyimport("numpy")
 pd = pyimport("pandas")
-support = pyimport("paper.integration.target")
-common = pyimport("paper.common")
+support = pyimport("helpers.integration.target")
+common = pyimport("helpers.common")
 data = pd.read_csv(ARGS[1], dtype=pydict(object_id="str"))
 record = common.read_json(joinpath(ARGS[2], "summary.json"))
 target = Target(support.MeldzTarget.from_data(data, record["sigma2"], common.configuration()["mvn_cdf"], max_calls=4000000, max_seconds=7200.), np)
@@ -21,6 +21,6 @@ draws = collect(Pigeons.get_sample(pt))
 units = [Float64[draw[1], draw[2]] for draw in draws]
 pair = Pigeons.stepping_stone_pair(pt)
 mkpath(ARGS[3])
-finish = pyimport("paper.integration.pigeons").finish
+finish = pyimport("helpers.integration.pigeons").finish
 finish(target.py_target, ARGS[3], pylist(pylist.(units)), pylist(collect(pair)),
        (time_ns()-started)/1e9, seed, rounds, Pigeons.n_round_trips(pt))

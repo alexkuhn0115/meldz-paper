@@ -9,25 +9,6 @@ from .common import ROOT, read_json, write_json
 from .primary import fit_one
 
 
-def run_variant(data, primary, output, name, config, workers):
-    settings = read_json(ROOT / "config/sensitivity.json")[name]
-    # Priors and numerical grids hold the primary variance fixed. Background
-    # and line-profile checks re-estimate it under the modified likelihood.
-    refit = any(
-        key in settings
-        for key in (
-            "global_background",
-            "background_bases_by_filter",
-            "boundary_knot_cells",
-            "extra_interior_knots_by_filter",
-            "smooth_line_width_fractional_change",
-            "cell_averaged",
-        )
-    )
-    sigma2 = None if refit else read_json(Path(primary) / "summary.json")["sigma2"]
-    return fit_one(data, output, config, settings, sigma2=sigma2, workers=workers)
-
-
 def reweight(primary, output):
     primary, output = Path(primary), Path(output)
     output.mkdir(parents=True, exist_ok=True)
