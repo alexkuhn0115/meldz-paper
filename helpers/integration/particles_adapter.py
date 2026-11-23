@@ -1,23 +1,41 @@
-"""Thin particles adaptive-tempering adapter for the shared target."""
-
-from __future__ import annotations
+"""Adaptive-tempering SMC with Particles, using the marginalized likelihood."""
 
 import time
-from typing import Any
-
 import numpy as np
 import particles
 from particles import distributions as dists
 from particles import smc_samplers as ssp
-
 from .results import RunResult
 from .summaries import weighted_summary
 from .target import MeldzTarget
 
-_SMC_OPTIONS = {"N", "qmc", "resampling", "smc_ESSrmin"}
-_TEMPERING_OPTIONS = {"wastefree", "len_chain", "tempering_ESSrmin", "max_iter"}
+
+def run_particles(target, *, seed, run_id, options=None):
+    """Build the tempering model, run SMC and record the weighted particles."""
+    options, smc_options, tempering_options = _sampler_options(options)
+    model = _UnitCubeModel(target)
+    fk = ssp.AdaptiveTempering(model=model, **tempering_options)
+    random_state = np.random.get_state()
+    np.random.seed(seed)
+    try:
+        started = time.perf_counter()
+        algorithm = particles.SMC(fk=fk, verbose=False, **smc_options)
+        algorithm.run()
+        runtime_seconds = time.perf_counter() - started
+    finally:
+        np.random.set_state(random_state)
+
+    return _summarize_result(
+        algorithm,
+        target,
+        seed=seed,
+        run_id=run_id,
+        options=options,
+        runtime_seconds=runtime_seconds,
+    )
 
 
+# Supporting details: prior coordinates, option validation and saved output.
 class _UnitCubeModel(ssp.StaticModel):
     def __init__(self, target: MeldzTarget):
         prior = dists.StructDist(
@@ -34,17 +52,11 @@ class _UnitCubeModel(ssp.StaticModel):
         return values
 
 
-def run_particles(
-    target: MeldzTarget,
-    *,
-    seed: int,
-    run_id: str,
-    options: dict[str, Any] | None = None,
-) -> tuple[RunResult, dict[str, Any]]:
-    """Run adaptive-tempering SMC, retaining particles defaults unless overridden."""
-
+def _sampler_options(options):
     options = dict(options or {})
-    unknown = set(options).difference(_SMC_OPTIONS | _TEMPERING_OPTIONS)
+    smc_keys = {"N", "qmc", "resampling", "smc_ESSrmin"}
+    tempering_keys = {"wastefree", "len_chain", "tempering_ESSrmin", "max_iter"}
+    unknown = set(options).difference(smc_keys | tempering_keys)
     if unknown:
         raise ValueError(f"unsupported particles options: {sorted(unknown)}")
     smc_options = {
@@ -60,18 +72,10 @@ def run_particles(
     if "tempering_ESSrmin" in options:
         tempering_options["ESSrmin"] = options["tempering_ESSrmin"]
 
-    model = _UnitCubeModel(target)
-    fk = ssp.AdaptiveTempering(model=model, **tempering_options)
-    random_state = np.random.get_state()
-    np.random.seed(seed)
-    try:
-        started = time.perf_counter()
-        algorithm = particles.SMC(fk=fk, verbose=False, **smc_options)
-        algorithm.run()
-        runtime_seconds = time.perf_counter() - started
-    finally:
-        np.random.set_state(random_state)
+    return options, smc_options, tempering_options
 
+
+def _summarize_result(algorithm, target, *, seed, run_id, options, runtime_seconds):
     unit_samples = np.column_stack(
         [algorithm.X.theta["u_zeta"], algorithm.X.theta["u_delta"]]
     )

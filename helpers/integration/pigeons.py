@@ -1,4 +1,4 @@
-"""Write the same posterior/evidence contract for Julia parallel tempering."""
+"""Record Julia parallel-tempering output; sampling is in optional/pigeons/run.jl."""
 
 from pathlib import Path
 import numpy as np

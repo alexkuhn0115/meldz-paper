@@ -69,3 +69,7 @@ jobs. There is no automatic submission/controller layer in this repository.
 Script 08 writes `computational_coverage.csv` against the declared objects,
 settings and seeds. Review this before treating partial comparisons or timing
 panels as a complete computational study.
+
+Each integration file starts with its sampling or quadrature calculation.
+Option handling, diagnostics and output formatting follow in the same file,
+so the main numerical call is visible without navigating between extra modules.

@@ -22,7 +22,7 @@ Run the automated checks with `python -m unittest discover -s tests`.
 
 ## Executed for this copy
 
-- All 19 tests pass: the retained numerical/manifest checks, safe help commands
+- All 20 tests pass: the retained numerical/manifest checks, safe help commands
   for all eight scripts, direct Python settings, valid CWT non-detection panels,
   partial runtime-panel labeling, and fresh-process integration measurements.
 - Primary settings, all 25 sensitivity alternatives and all nine Python
@@ -61,3 +61,8 @@ The fitter width is now stated directly as an initial FWHM of 4.7 pixels.
 Regression checks preserve the previous fitter size, initial width and bounds;
 the unused fixed-CWT-width constant was removed. A one-spectrum CWT check
 preserved the detection/candidate results and redshift to floating-point precision.
+
+The integration readability refactor was checked with seeded toy targets for
+primary-grid, Gauss-Legendre, static/dynamic Dynesty and Particles. Every saved
+array and all non-timing result fields were identical before and after the
+reorganization. These small checks do not replace the astronomical benchmarks.

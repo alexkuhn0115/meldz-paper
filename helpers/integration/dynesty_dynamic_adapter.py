@@ -1,20 +1,51 @@
-"""Evidence-focused dynamic nested sampling of the unchanged shared target."""
-
-from __future__ import annotations
+"""Evidence-focused dynamic Dynesty sampling of the same marginalized target."""
 
 import time
 import warnings
-
 import dynesty
 from dynesty.dynamicsampler import stopping_function
 import numpy as np
-
 from .results import RunResult
 from .summaries import normalized_weights, weighted_summary
 
 
 def run_dynamic(target, *, seed, run_id, options=None):
-    """Allocate batches to evidence and stop at the native evidence-error target."""
+    """Allocate samples to evidence until the native error target is reached."""
+    options, sampler_options, weights, stopping = _sampler_options(options)
+    started = time.perf_counter()
+    report_progress = _progress_reporter(started)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sampler = dynesty.DynamicNestedSampler(
+            target.log_likelihood,
+            target.prior_transform,
+            ndim=getattr(target, "ndim", 2),
+            rstate=np.random.default_rng(seed),
+            **sampler_options,
+        )
+        sampler.run_nested(
+            wt_kwargs=weights,
+            stop_kwargs=stopping,
+            print_progress=True,
+            print_func=report_progress,
+        )
+
+    return _summarize_result(
+        sampler.results,
+        target,
+        seed=seed,
+        run_id=run_id,
+        options=options,
+        weights=weights,
+        stopping=stopping,
+        caught=caught,
+        runtime=time.perf_counter() - started,
+    )
+
+
+# Supporting details: validation, occasional progress messages and saved output.
+def _sampler_options(options):
     options = dict(options or {})
     constructor_keys = {"nlive", "bound", "sample"}
     unknown = set(options) - constructor_keys - {"wt_kwargs", "stop_kwargs"}
@@ -26,11 +57,14 @@ def run_dynamic(target, *, seed, run_id, options=None):
         raise ValueError("This comparison uses evidence-only allocation and stopping")
     if stopping.get("evid_thresh", 0.0) <= 0.0:
         raise ValueError("Positive log-evidence error target required")
-    started = time.perf_counter()
+    sampler = {key: options[key] for key in constructor_keys if key in options}
+    return options, sampler, weights, stopping
+
+
+def _progress_reporter(started):
     last_report = started
 
     def report_progress(results, niter, ncall, **kwargs):
-        """Print a heartbeat at most once per minute during a long fit."""
         nonlocal last_report
         now = time.perf_counter()
         if now - last_report >= 60.0:
@@ -41,23 +75,12 @@ def run_dynamic(target, *, seed, run_id, options=None):
             )
             last_report = now
 
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        sampler = dynesty.DynamicNestedSampler(
-            target.log_likelihood,
-            target.prior_transform,
-            ndim=getattr(target, "ndim", 2),
-            rstate=np.random.default_rng(seed),
-            **{k: options[k] for k in constructor_keys if k in options},
-        )
-        sampler.run_nested(
-            wt_kwargs=weights,
-            stop_kwargs=stopping,
-            print_progress=True,
-            print_func=report_progress,
-        )
-    runtime = time.perf_counter() - started
-    native = sampler.results
+    return report_progress
+
+
+def _summarize_result(
+    native, target, *, seed, run_id, options, weights, stopping, caught, runtime
+):
     met, stop_values = stopping_function(native, args=stopping, return_vals=True)
     log_weights = np.asarray(native.logwt) - native.logz[-1]
     samples = np.asarray(native.samples, dtype=float)

@@ -1,4 +1,4 @@
-"""Composite Gauss-Legendre rule for the frozen two-dimensional target."""
+"""Composite Gauss-Legendre integration over redshift and line width."""
 
 import time
 import numpy as np
@@ -7,6 +7,28 @@ from .results import RunResult
 from .summaries import normalized_weights, weighted_summary
 
 
+def run_gauss(target, *, seed, run_id, options):
+    """Evaluate the rule and sum likelihood times prior/quadrature weights."""
+    started = time.perf_counter()
+    points, log_mass = gauss_rule(target, **options)
+    logl = np.array([target.log_likelihood(point) for point in points])
+    terms = logl + log_mass
+    log_evidence = float(logsumexp(terms))
+    return _summarize_result(
+        target,
+        points,
+        logl,
+        log_mass,
+        terms,
+        log_evidence,
+        seed=seed,
+        run_id=run_id,
+        options=options,
+        started=started,
+    )
+
+
+# The quadrature nodes and weights are constructed below, followed by output records.
 def gauss_rule(target, *, n_panels, n_z, n_delta):
     for value in (n_panels, n_z, n_delta):
         if (
@@ -34,11 +56,19 @@ def gauss_rule(target, *, n_panels, n_z, n_delta):
     return points, log_mass
 
 
-def run_gauss(target, *, seed, run_id, options):
-    start = time.perf_counter()
-    points, log_mass = gauss_rule(target, **options)
-    logl = np.array([target.log_likelihood(p) for p in points])
-    terms = logl + log_mass
+def _summarize_result(
+    target,
+    points,
+    logl,
+    log_mass,
+    terms,
+    log_evidence,
+    *,
+    seed,
+    run_id,
+    options,
+    started
+):
     weights = normalized_weights(terms)
     summary = weighted_summary(points, terms)
     result = RunResult(
@@ -47,10 +77,10 @@ def run_gauss(target, *, seed, run_id, options):
         target.spectrum,
         seed,
         configuration=options,
-        log_evidence=float(logsumexp(terms)),
+        log_evidence=log_evidence,
         zeta_mean=summary["zeta_mean"],
         delta_mean=summary["delta_mean"],
-        runtime_seconds=time.perf_counter() - start,
+        runtime_seconds=time.perf_counter() - started,
         n_likelihood_calls=target.n_likelihood_calls,
         likelihood_seconds=target.likelihood_seconds,
         n_posterior_samples=len(points),
