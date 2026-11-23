@@ -30,6 +30,46 @@ def run_gauss(target, *, seed, run_id, options):
 
 # The quadrature nodes and weights are constructed below, followed by output records.
 def gauss_rule(target, *, n_panels, n_z, n_delta):
+    """Build quadrature points and their prior-weighted integration factors.
+
+    Redshift uses n_panels equal subintervals with n_z nodes in each.
+    Line width uses n_delta nodes over its entire prior range.
+    Each returned row is a (redshift, width) pair. The second output is
+    log(prior density times quadrature weight), before any likelihood is added.
+    """
+    n_panels, n_z, n_delta = _validate_counts(n_panels, n_z, n_delta)
+
+    # 1. Map SciPy's nodes on [-1, 1] into each redshift subinterval.
+    reference_z_nodes, reference_z_weights = roots_legendre(n_z)
+    panel_edges = np.linspace(target.zmin, target.zmax, n_panels + 1)
+    z_nodes, z_weights = [], []
+    for left, right in zip(panel_edges[:-1], panel_edges[1:]):
+        half_width = (right - left) / 2
+        midpoint = left + half_width
+        z_nodes.extend(midpoint + half_width * reference_z_nodes)
+        z_weights.extend(half_width * reference_z_weights)
+    z_nodes = np.asarray(z_nodes)
+    z_weights = np.asarray(z_weights)
+
+    # 2. Map a separate rule into the full line-width interval.
+    reference_width_nodes, reference_width_weights = roots_legendre(n_delta)
+    width_half_range = (target.delta_max - target.delta_min) / 2
+    width_nodes = target.delta_min + width_half_range * (reference_width_nodes + 1)
+    width_weights = width_half_range * reference_width_weights
+
+    # 3. Form every redshift/width pair and combine the two integration weights.
+    redshift_grid, width_grid = np.meshgrid(z_nodes, width_nodes, indexing="ij")
+    points = np.column_stack([redshift_grid.ravel(), width_grid.ravel()])
+    # Each redshift is paired with all widths before moving to the next redshift.
+    log_z_weights = np.repeat(np.log(z_weights), n_delta)
+    log_width_weights = np.tile(np.log(width_weights), len(z_nodes))
+    log_quadrature_weights = log_z_weights + log_width_weights
+    log_prior_density = np.array([target.log_prior(point) for point in points])
+    log_mass = log_quadrature_weights + log_prior_density
+    return points, log_mass
+
+
+def _validate_counts(n_panels, n_z, n_delta):
     for value in (n_panels, n_z, n_delta):
         if (
             isinstance(value, (bool, np.bool_))
@@ -38,22 +78,7 @@ def gauss_rule(target, *, n_panels, n_z, n_delta):
             or int(value) != value
         ):
             raise ValueError("quadrature counts must be positive integers")
-    n_panels, n_z, n_delta = map(int, (n_panels, n_z, n_delta))
-    x, w = roots_legendre(n_z)
-    edges = np.linspace(target.zmin, target.zmax, n_panels + 1)
-    half = np.diff(edges) / 2
-    z = ((edges[:-1] + half)[:, None] + half[:, None] * x).ravel()
-    wz = (half[:, None] * w).ravel()
-    x, w = roots_legendre(n_delta)
-    half_d = (target.delta_max - target.delta_min) / 2
-    d = target.delta_min + half_d * (x + 1)
-    wd = half_d * w
-    zz, dd = np.meshgrid(z, d, indexing="ij")
-    points = np.column_stack([zz.ravel(), dd.ravel()])
-    log_volume = (np.log(wz)[:, None] + np.log(wd)[None, :]).ravel()
-    # Include normalized continuous prior densities; do not renormalize the rule.
-    log_mass = log_volume + np.array([target.log_prior(p) for p in points])
-    return points, log_mass
+    return tuple(map(int, (n_panels, n_z, n_delta)))
 
 
 def _summarize_result(

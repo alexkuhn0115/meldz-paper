@@ -22,7 +22,7 @@ Run the automated checks with `python -m unittest discover -s tests`.
 
 ## Executed for this copy
 
-- All 20 tests pass: the retained numerical/manifest checks, safe help commands
+- All 23 tests pass: the retained numerical/manifest checks, safe help commands
   for all eight scripts, direct Python settings, valid CWT non-detection panels,
   partial runtime-panel labeling, and fresh-process integration measurements.
 - Primary settings, all 25 sensitivity alternatives and all nine Python
@@ -66,3 +66,8 @@ The integration readability refactor was checked with seeded toy targets for
 primary-grid, Gauss-Legendre, static/dynamic Dynesty and Particles. Every saved
 array and all non-timing result fields were identical before and after the
 reorganization. These small checks do not replace the astronomical benchmarks.
+
+The Gauss-rule construction now uses named redshift panels, explicit interval
+mapping and separate width weights. Node arrays, their order and prior-weighted
+integration factors match exactly for both paper rules and a small check.
+Additional tests verify prior normalization and an analytically known integral.
