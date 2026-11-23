@@ -63,7 +63,7 @@ def fit_competitor(data, output, method, workers=8, snr_threshold=5.0):
         with matched_inventory(adapter):
             rows = [
                 api.attempt_fit(
-                    dict(h, width_pix=api.FITTING_WIDTH),
+                    dict(h, initial_fwhm_pix=api.INITIAL_FIT_FWHM_PIX),
                     spectrum,
                     adapter.run_conditional_fit,
                 )

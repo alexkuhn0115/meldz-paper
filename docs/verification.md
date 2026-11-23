@@ -22,7 +22,7 @@ Run the automated checks with `python -m unittest discover -s tests`.
 
 ## Executed for this copy
 
-- All 17 tests pass: the retained numerical/manifest checks, safe help commands
+- All 19 tests pass: the retained numerical/manifest checks, safe help commands
   for all eight scripts, direct Python settings, valid CWT non-detection panels,
   partial runtime-panel labeling, and fresh-process integration measurements.
 - Primary settings, all 25 sensitivity alternatives and all nine Python
@@ -56,3 +56,8 @@ On 23 November 2026, the numbered-script source replaced the earlier layout in
 replacement. The existing Git history/remotes and ignored local inputs/results
 were preserved. The original-file checks above describe verification before this
 authorized replacement, rather than a claim that the earlier layout is current.
+
+The fitter width is now stated directly as an initial FWHM of 4.7 pixels.
+Regression checks preserve the previous fitter size, initial width and bounds;
+the unused fixed-CWT-width constant was removed. A one-spectrum CWT check
+preserved the detection/candidate results and redshift to floating-point precision.

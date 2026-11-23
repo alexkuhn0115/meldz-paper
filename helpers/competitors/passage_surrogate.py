@@ -60,7 +60,7 @@ class CWTResult:
 class FitResult:
     z_initial: float
     z_fitted: float
-    width_pix: float
+    initial_fwhm_pix: float
     fit_status: int
     reduced_chi_square: float
     fwhm_fitted: float
@@ -426,18 +426,20 @@ def load_fitter_config(path: str | Path = CONFIG_PATH) -> dict[str, Any]:
     return config
 
 
-def morphology_inputs(width_pix: float, dispersion_red: float) -> tuple[float, float]:
-    """Translate the chosen pixel width to the released fitter inputs."""
-    if width_pix <= 0 or dispersion_red <= 0:
+def fitter_width_inputs(
+    initial_fwhm_pix: float, dispersion_red: float
+) -> tuple[float, float]:
+    """Convert initial FWHM in pixels to the released fitter size/width inputs."""
+    if initial_fwhm_pix <= 0 or dispersion_red <= 0:
         raise ValueError("width and dispersion must be positive")
-    a_image = float(width_pix) / 2.0
-    return a_image, 2.35 * a_image * float(dispersion_red)
+    a_image = float(initial_fwhm_pix) / 2.35
+    return a_image, float(initial_fwhm_pix) * float(dispersion_red)
 
 
 def run_conditional_fit(
     spectrum: Spectrum,
     z_initial: float,
-    width_pix: float = 4,
+    initial_fwhm_pix: float = 4.7,
     config: dict[str, Any] | None = None,
 ) -> FitResult:
     """Run one unchanged released fit at a supplied redshift hypothesis.
@@ -447,7 +449,9 @@ def run_conditional_fit(
     released fitter, which applies its own internal ``1e-25`` scaling.
     """
     config = load_fitter_config() if config is None else config
-    a_image, fwhm_guess = morphology_inputs(width_pix, config["dispersion_red"])
+    a_image, fwhm_guess = fitter_width_inputs(
+        initial_fwhm_pix, config["dispersion_red"]
+    )
     stream = io.StringIO()
     start = time.perf_counter()
     optimizer_calls: list[dict[str, Any]] = []
@@ -522,7 +526,7 @@ def run_conditional_fit(
     return FitResult(
         z_initial=float(z_initial),
         z_fitted=float(raw["redshift"]),
-        width_pix=float(width_pix),
+        initial_fwhm_pix=float(initial_fwhm_pix),
         fit_status=int(raw["fit_status"]),
         reduced_chi_square=reduced_chi_square,
         fwhm_fitted=float(raw["fwhm_g141"]),

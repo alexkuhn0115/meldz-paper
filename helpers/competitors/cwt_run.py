@@ -9,11 +9,11 @@ from .passage_surrogate import Spectrum, run_conditional_fit
 
 CWT_WIDTHS = (2.0, 3.0, 4.0, 5.0, 6.0)
 
-FIXED_CWT_WIDTH = 5.0
-
 MINIMUM_STABLE_WIDTHS = 3
 
-FITTING_WIDTH = 4.0
+# Initial line FWHM for the least-squares fitter, in pixels.
+# The optimizer still estimates the width within the released fitter bounds.
+INITIAL_FIT_FWHM_PIX = 4.7
 
 SOLUTION_TOLERANCE = 1e-4
 
@@ -22,7 +22,7 @@ FIT_COLUMNS = [
     "hypothesis_id",
     "z_initial",
     "provenance",
-    "width_pix",
+    "initial_fwhm_pix",
     "outcome",
     "fit_status",
     "z_fitted",
@@ -55,13 +55,15 @@ def attempt_fit(
         "hypothesis_id": str(hypothesis["hypothesis_id"]),
         "z_initial": float(hypothesis["z_initial"]),
         "provenance": hypothesis["provenance"],
-        "width_pix": float(hypothesis.get("width_pix", FITTING_WIDTH)),
+        "initial_fwhm_pix": float(
+            hypothesis.get("initial_fwhm_pix", INITIAL_FIT_FWHM_PIX)
+        ),
     }
     try:
         result = fit_function(
             spectrum,
             z_initial=base["z_initial"],
-            width_pix=base["width_pix"],
+            initial_fwhm_pix=base["initial_fwhm_pix"],
         )
         converged = 1 <= int(result.fit_status) <= 4
         return {
