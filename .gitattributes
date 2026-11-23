@@ -1,0 +1,2 @@
+# Preserve the released third-party sources without formatting edits.
+paper/competitors/vendor/** -whitespace

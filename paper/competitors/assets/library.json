@@ -1,0 +1,61 @@
+{
+  "names": [
+    "fsps/fsps_QSF_12_v3_nolines_001.dat",
+    "fsps/fsps_QSF_12_v3_nolines_002.dat",
+    "fsps/fsps_QSF_12_v3_nolines_003.dat",
+    "fsps/fsps_QSF_12_v3_nolines_004.dat",
+    "fsps/fsps_QSF_12_v3_nolines_005.dat",
+    "fsps/fsps_QSF_12_v3_nolines_006.dat",
+    "fsps/fsps_QSF_12_v3_nolines_007.dat",
+    "fsps/fsps_QSF_12_v3_nolines_008.dat",
+    "fsps/fsps_QSF_12_v3_nolines_009.dat",
+    "fsps/fsps_QSF_12_v3_nolines_010.dat",
+    "fsps/fsps_QSF_12_v3_nolines_011.dat",
+    "fsps/fsps_QSF_12_v3_nolines_012.dat",
+    "line Ha+NII+SII+SIII+He+PaB",
+    "line OIII+Hb+Hg+Hd",
+    "line OII+Ne",
+    "line Gal-UV-lines"
+  ],
+  "continuum_names": [
+    "fsps/fsps_QSF_12_v3_nolines_001.dat",
+    "fsps/fsps_QSF_12_v3_nolines_002.dat",
+    "fsps/fsps_QSF_12_v3_nolines_003.dat",
+    "fsps/fsps_QSF_12_v3_nolines_004.dat",
+    "fsps/fsps_QSF_12_v3_nolines_005.dat",
+    "fsps/fsps_QSF_12_v3_nolines_006.dat",
+    "fsps/fsps_QSF_12_v3_nolines_007.dat",
+    "fsps/fsps_QSF_12_v3_nolines_008.dat",
+    "fsps/fsps_QSF_12_v3_nolines_009.dat",
+    "fsps/fsps_QSF_12_v3_nolines_010.dat",
+    "fsps/fsps_QSF_12_v3_nolines_011.dat",
+    "fsps/fsps_QSF_12_v3_nolines_012.dat"
+  ],
+  "line_names": [
+    "line Ha+NII+SII+SIII+He+PaB",
+    "line OIII+Hb+Hg+Hd",
+    "line OII+Ne",
+    "line Gal-UV-lines"
+  ],
+  "continuum_normalizations": {
+    "fsps/fsps_QSF_12_v3_nolines_001.dat": 0.0003686293231111109,
+    "fsps/fsps_QSF_12_v3_nolines_002.dat": 0.0002721883199999997,
+    "fsps/fsps_QSF_12_v3_nolines_003.dat": 0.0001911319382222219,
+    "fsps/fsps_QSF_12_v3_nolines_004.dat": 0.00013620566355555523,
+    "fsps/fsps_QSF_12_v3_nolines_005.dat": 9.390913804444423e-05,
+    "fsps/fsps_QSF_12_v3_nolines_006.dat": 2.4425721866666608e-05,
+    "fsps/fsps_QSF_12_v3_nolines_007.dat": 0.00040558220177777746,
+    "fsps/fsps_QSF_12_v3_nolines_008.dat": 0.0003270549164444441,
+    "fsps/fsps_QSF_12_v3_nolines_009.dat": 0.0002181627533333331,
+    "fsps/fsps_QSF_12_v3_nolines_010.dat": 0.00014707961199999985,
+    "fsps/fsps_QSF_12_v3_nolines_011.dat": 0.00010078569226666655,
+    "fsps/fsps_QSF_12_v3_nolines_012.dat": 4.928260044444439e-05
+  },
+  "grizli_version": "1.14.3",
+  "load_templates": {
+    "fsps_templates": true,
+    "line_complexes": true,
+    "fwhm": 400
+  },
+  "source_tar_sha256": "29604b17083b176ffc2186ebe45a5a84b3ef893cbfb41f5340fa2b7cf35a54e2"
+}

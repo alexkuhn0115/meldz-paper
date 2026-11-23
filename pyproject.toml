@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meldz-paper"
+version = "0.1.0"
+description = "Reproduction of Bayesian emission-line detection and redshift estimation"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "pandas", "matplotlib", "astropy", "patsy", "joblib", "threadpoolctl", "jinja2"]
+
+[project.optional-dependencies]
+integration = ["dynesty", "particles"]
+
+[tool.setuptools.packages.find]
+include = ["paper*"]
+
+[tool.setuptools.package-data]
+"paper.competitors" = ["assets/*", "vendor/passage_analysis/*.config", "vendor/*.md", "vendor/*.txt"]

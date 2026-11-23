@@ -1,0 +1,69 @@
+{
+  "primary_grid": {
+    "method": "grid",
+    "options": {
+      "dz": 0.001,
+      "n_delta": 5
+    }
+  },
+  "coarse_grid": {
+    "method": "grid",
+    "options": {
+      "dz": 0.002,
+      "n_delta": 5
+    }
+  },
+  "gauss_coarse": {
+    "method": "gauss",
+    "options": {
+      "n_panels": 500,
+      "n_z": 4,
+      "n_delta": 8
+    }
+  },
+  "gauss_fine": {
+    "method": "gauss",
+    "options": {
+      "n_panels": 1000,
+      "n_z": 4,
+      "n_delta": 16
+    }
+  },
+  "dynesty_static": {
+    "method": "dynesty",
+    "options": {}
+  },
+  "dynesty_dynamic": {
+    "method": "dynesty_dynamic",
+    "options": {
+      "wt_kwargs": {
+        "pfrac": 0.0
+      },
+      "stop_kwargs": {
+        "pfrac": 0.0,
+        "evid_thresh": 0.05
+      }
+    }
+  },
+  "particles_100": {
+    "method": "particles",
+    "options": {
+      "N": 100,
+      "len_chain": 10
+    }
+  },
+  "particles_1000": {
+    "method": "particles",
+    "options": {
+      "N": 1000,
+      "len_chain": 10
+    }
+  },
+  "particles_long": {
+    "method": "particles",
+    "options": {
+      "N": 1000,
+      "len_chain": 100
+    }
+  }
+}
