@@ -38,8 +38,10 @@ python scripts/07_computational_comparisons.py --part pigeons
 ```
 
 The bridge is in `optional/pigeons/`. Script 07 runs ten chains and ten rounds
-for each object/seed. Inspect round trips, directional evidence and repeated-seed
-agreement; a fixed number of rounds does not establish convergence.
+for each object/seed. The slice explorer uses `w=0.25` for the unit-square
+coordinates and the package-default number of passes (three in Pigeons 0.4.11).
+Earlier one-pass runs must be distinguished from results generated with this
+setting. Inspect round trips, directional evidence and repeated-seed agreement; a fixed number of rounds does not establish convergence.
 
 ## Runtime panel
 

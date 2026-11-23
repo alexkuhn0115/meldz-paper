@@ -16,7 +16,7 @@ end
 (::UnitSquareReference)(x::AbstractVector) =
     length(x) == 2 && all(isfinite, x) && all(0 .<= x .<= 1) ? 0. : -Inf
 Pigeons.default_reference(::Target) = UnitSquareReference()
-Pigeons.default_explorer(::Target) = Pigeons.SliceSampler(w=0.25, n_passes=1)
+Pigeons.default_explorer(::Target) = Pigeons.SliceSampler(w=0.25)
 Pigeons.initialization(::Target, rng::AbstractRNG, ::Int) = rand(rng, 2)
 Pigeons.sample_iid!(::UnitSquareReference, replica, shared) = (rand!(replica.rng, replica.state); nothing)
 python_call_count(target::Target) = pyconvert(Int, target.py_target.n_likelihood_calls)
