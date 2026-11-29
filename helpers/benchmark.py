@@ -48,7 +48,7 @@ def integration(data, primary, output, method, config, seed=101, options=None):
         settings = options
     else:
         raise ValueError(
-            "Unknown integration method; Pigeons uses optional/pigeons/run.jl"
+            "Unknown integration method; Pigeons uses helpers/integration/pigeons.jl"
         )
     result, native = runner(target, seed=seed, run_id="final-model", options=settings)
     from .integration.results import write_run_result

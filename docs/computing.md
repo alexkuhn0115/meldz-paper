@@ -33,15 +33,40 @@ Prepare the optional Julia project once, then run the numbered script:
 ```sh
 export JULIA_PYTHONCALL_EXE="$(command -v python)"
 export JULIA_CONDAPKG_BACKEND=Null
-julia --project=optional/pigeons -e 'using Pkg; Pkg.instantiate()'
+julia --project=helpers/integration/julia -e 'using Pkg; Pkg.instantiate()'
 python scripts/07_computational_comparisons.py --part pigeons
 ```
 
-The bridge is in `optional/pigeons/`. Script 07 runs ten chains and ten rounds
-for each object/seed. The slice explorer uses `w=0.25` for the unit-square
-coordinates and the package-default number of passes (three in Pigeons 0.4.11).
-Earlier one-pass runs must be distinguished from results generated with this
-setting. Inspect round trips, directional evidence and repeated-seed agreement; a fixed number of rounds does not establish convergence.
+The Pigeons files sit beside the other integration methods:
+
+- `helpers/integration/pigeons.jl`: the `Pigeons.pigeons(...)` call first, followed
+  by input loading and output extraction in three labeled steps.
+- `helpers/integration/pigeons_bridge.jl`: the uniform-prior reference and the
+  call into the same marginalized Python likelihood. It contains no custom
+  tempering, exchange or evidence-estimation algorithm.
+- `helpers/integration/pigeons.py`: maps stored unit coordinates to physical
+  redshift/width and writes the common comparison outputs.
+- `helpers/integration/julia/`: the dependency project and resolved manifest.
+  The manifest records the tested environment with Julia 1.12.6.
+
+Script 07 invokes this Julia entry for each declared spectrum/seed. The run uses
+ten chains and ten rounds, with serial execution and standard sample/diagnostic
+recorders. The slice explorer uses `w=0.25` on the unit square and the default
+three passes in Pigeons 0.4.11. Earlier one-pass results must be distinguished
+from results generated with the current setting.
+
+To inspect the Julia entry directly after setting the Python environment above:
+
+```sh
+julia --project=helpers/integration/julia helpers/integration/pigeons.jl --help
+```
+
+The three required arguments are the prepared spectrum CSV, the primary-fit
+folder and the output folder; seed and round count are optional. The Python
+likelihood has the same evaluation/time safety limits as the other benchmarks.
+Reaching a limit raises an error; it is not an alternative convergence rule.
+Inspect round trips, directional evidence and repeated-seed agreement before
+interpreting the results. Ten rounds alone do not establish convergence.
 
 ## Runtime panel
 

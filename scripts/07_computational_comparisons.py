@@ -121,14 +121,14 @@ def main():
                 JULIA_CONDAPKG_BACKEND="Null",
             )
             env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
-            project = ROOT / "optional/pigeons"
+            project = ROOT / "helpers/integration/julia"
             for seed in SEEDS:
                 output = settings.BENCHMARKS / "pigeons" / f"seed-{seed}" / oid
                 subprocess.run(
                     [
                         "julia",
                         f"--project={project}",
-                        str(project / "run.jl"),
+                        str(ROOT / "helpers/integration/pigeons.jl"),
                         str(settings.PREPARED / (oid + ".csv")),
                         str(settings.PRIMARY / oid),
                         str(output),

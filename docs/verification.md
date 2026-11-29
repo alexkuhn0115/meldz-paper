@@ -22,7 +22,7 @@ Run the automated checks with `python -m unittest discover -s tests`.
 
 ## Executed for this copy
 
-- All 23 tests pass: the retained numerical/manifest checks, safe help commands
+- All 24 tests pass: the retained numerical/manifest checks, safe help commands
   for all eight scripts, direct Python settings, valid CWT non-detection panels,
   partial runtime-panel labeling, and fresh-process integration measurements.
 - Primary settings, all 25 sensitivity alternatives and all nine Python
@@ -71,3 +71,21 @@ The Gauss-rule construction now uses named redshift panels, explicit interval
 mapping and separate width weights. Node arrays, their order and prior-weighted
 integration factors match exactly for both paper rules and a small check.
 Additional tests verify prior normalization and an analytically known integral.
+
+
+## Pigeons restructuring checks (29 November 2026)
+
+Pigeons now sits beside the other integration methods. Its entry script shows
+setup, the native sampler call and output extraction; the nearby bridge supplies
+only the reference distribution and Python likelihood connection. The dependency
+manifest records the tested Julia environment.
+
+All 24 Python checks pass, including the updated launcher paths and declared
+seeds/rounds. A fresh two-round toy comparison against the previously committed
+bridge produced identical samples, stepping-stone estimates, likelihood-call
+counts and round trips. The configured explorer retains w=0.25 and the package's
+default three passes. Chains, production rounds, serial execution and recorders
+are unchanged. A one-round synthetic-spectrum check exercised the complete
+Julia entry and exported finite evidence and normalized physical-coordinate
+samples. These are plumbing/parity checks; the production paper benchmarks were
+not rerun.

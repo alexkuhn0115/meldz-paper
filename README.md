@@ -97,6 +97,9 @@ primary preview. Prior-profile and illustration figures are written by script
 [results map](docs/results.md) covers every main and supplementary analysis.
 Human inspection judgments are recorded separately; they are not automated truth.
 
+Pigeons is part of script 07 alongside the other comparisons. Its readable
+Julia entry, bridge and dependency environment are under `helpers/integration/`.
+
 The computational comparisons use the finalized model throughout. They do not
 retain earlier prior allocations or a separate dip-model update stage. Cluster
 execution is optional; it is not needed to understand or run the scripts.

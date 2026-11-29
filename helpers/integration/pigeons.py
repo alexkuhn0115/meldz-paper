@@ -1,4 +1,4 @@
-"""Record Julia parallel-tempering output; sampling is in optional/pigeons/run.jl."""
+"""Record Julia parallel-tempering output; sampling is in helpers/integration/pigeons.jl."""
 
 from pathlib import Path
 import numpy as np

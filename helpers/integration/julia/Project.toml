@@ -1,7 +1,3 @@
-name = "MeldzPigeonsBridge"
-uuid = "f43b59b3-c8bf-4ef7-b87f-df5a65efe636"
-version = "0.1.0"
-
 [deps]
 Pigeons = "0eb8d820-af6a-4919-95ae-11206f830c31"
 PythonCall = "6099a3de-0909-46bc-b1f4-468b9a2dfc0d"
