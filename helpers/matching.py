@@ -4,19 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from scipy.spatial import cKDTree
-
-
-def _unit_vectors(ra_degrees, dec_degrees) -> np.ndarray:
-    ra = np.deg2rad(np.asarray(ra_degrees, dtype=float))
-    dec = np.deg2rad(np.asarray(dec_degrees, dtype=float))
-    cos_dec = np.cos(dec)
-    return np.column_stack((cos_dec * np.cos(ra), cos_dec * np.sin(ra), np.sin(dec)))
-
-
-def _arcsec_from_chord(chord_distance):
-    chord = np.clip(np.asarray(chord_distance, dtype=float), 0.0, 2.0)
-    return np.rad2deg(2.0 * np.arcsin(chord / 2.0)) * 3600.0
+import astropy.units as u
+from astropy.coordinates import SkyCoord, search_around_sky
 
 
 def is_high_quality_khostovan(flags: pd.Series) -> pd.Series:
@@ -45,26 +34,15 @@ def crossmatch_coordinates(
     if right.empty:
         raise ValueError("right table must not be empty")
 
-    left_vectors = _unit_vectors(left["ra"], left["dec"])
-    right_vectors = _unit_vectors(right["ra"], right["dec"])
-    tree = cKDTree(right_vectors)
-
-    angular_radius = np.deg2rad(radius_arcsec / 3600.0)
-    chord_radius = 2.0 * np.sin(angular_radius / 2.0)
-    candidates = tree.query_ball_point(left_vectors, r=chord_radius)
-    candidate_counts = np.fromiter(
-        (len(indices) for indices in candidates), dtype=int, count=len(left)
+    observed = SkyCoord(left["ra"].to_numpy() * u.deg, left["dec"].to_numpy() * u.deg)
+    catalog = SkyCoord(right["ra"].to_numpy() * u.deg, right["dec"].to_numpy() * u.deg)
+    nearest_indices, separation, _ = observed.match_to_catalog_sky(catalog)
+    source_indices, _, _, _ = search_around_sky(
+        observed, catalog, radius_arcsec * u.arcsec
     )
-
-    k = min(2, len(right))
-    distances, indices = tree.query(left_vectors, k=k)
-    if k == 1:
-        distances = np.asarray(distances)[:, None]
-        indices = np.asarray(indices)[:, None]
-
-    nearest_separations = _arcsec_from_chord(distances[:, 0])
+    candidate_counts = np.bincount(source_indices, minlength=len(left))
+    nearest_separations = separation.arcsec
     within_radius = nearest_separations <= radius_arcsec
-    nearest_indices = indices[:, 0]
 
     matched_ids = pd.Series(pd.NA, index=left.index, dtype="object")
     matched_ids.loc[within_radius] = right.iloc[nearest_indices[within_radius]][
@@ -72,8 +50,9 @@ def crossmatch_coordinates(
     ].to_numpy()
 
     second_separations = np.full(len(left), np.nan)
-    if k == 2:
-        second_separations = _arcsec_from_chord(distances[:, 1])
+    if len(right) > 1:
+        _, second_separation, _ = observed.match_to_catalog_sky(catalog, nthneighbor=2)
+        second_separations = second_separation.arcsec
 
     duplicate_assignment = np.zeros(len(left), dtype=bool)
     accepted_indices = np.flatnonzero(within_radius)
