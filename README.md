@@ -127,32 +127,17 @@ retain earlier doublet-prior allocations, as noted in Supplement A, Section S.5.
 python -m unittest discover -s tests
 ```
 
-## Third-party components
+## Third-party code and templates
 
-MELDz is installed separately at the revision recorded in
-`data/package_version.json`.
+The CWT-LS comparison uses the released
+[PASSAGE detector and fitter](https://github.com/jwstwfss/line-finding) by Alaina
+Henry, Marc Rafelski, and Kalina Nedkova. The source revision and adaptations are
+documented in `helpers/competitors/vendor/SOURCE.md`, with the original license
+retained.
 
-### PASSAGE detector and fitter
+The template-fitting comparison uses continuum and emission-line templates
+distributed with [Grizli](https://github.com/gbrammer/grizli). The template arrays
+and accompanying software license are included under `helpers/competitors/assets/`.
 
-`helpers/competitors/vendor/` contains code from
-[jwstwfss/line-finding](https://github.com/jwstwfss/line-finding), commit
-`e88e95ba7181e6625db2bfb83944e412dca18d14`, by Alaina Henry, Marc Rafelski and
-Kalina Nedkova. Source hashes and attribution are preserved in `vendor/SOURCE.md`
-and the MIT license in `vendor/LICENSE.txt` and `licenses/PASSAGE_LICENSE`.
-The local adapter restricts fitting to the study's 15 emission lines and supplies
-the same one-dimensional measurements used by MELDz, retaining the released
-fast-fit conventions.
-
-### Grizli template library
-
-`helpers/competitors/assets/` contains twelve FSPS-derived continuum templates
-and four emission-line complexes exported from
-[Grizli](https://github.com/gbrammer/grizli) with `fsps_templates=True`,
-`line_complexes=True`, and `fwhm=400`. Arrays, names, normalizations and the
-Grizli MIT license are included. Cite Grizli and the FSPS references given in
-the manuscript when using these components. Template redistribution terms
-require separate confirmation from the software license.
-
-Dynesty, Particles, Pigeons and PythonCall retain their respective licenses and
-citations. The repository's software license does not confer redistribution
-rights for observational data, catalog metadata or third-party templates.
+References for these methods and the integration algorithms are given in the
+manuscript.
