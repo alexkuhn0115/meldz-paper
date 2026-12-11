@@ -51,9 +51,8 @@ The Pigeons files sit beside the other integration methods:
 
 Script 07 invokes this Julia entry for each declared spectrum/seed. The run uses
 ten chains and ten rounds, with serial execution and standard sample/diagnostic
-recorders. The slice explorer uses `w=0.25` on the unit square and the default
-three passes in Pigeons 0.4.11. Earlier one-pass results must be distinguished
-from results generated with the current setting.
+recorders. The slice explorer uses `w=0.25` and `n_passes=1` on the unit square,
+matching the reported paper benchmarks (the Pigeons 0.4.11 default is three passes).
 
 To inspect the Julia entry directly after setting the Python environment above:
 

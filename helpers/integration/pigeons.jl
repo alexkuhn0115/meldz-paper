@@ -27,7 +27,7 @@ using .MeldzPigeonsBridge
 
 function run_pigeons(target; seed=101, n_rounds=10, show_report=true)
     # Standard Pigeons parallel tempering. The bridge uses a slice explorer
-    # with w=0.25 on the unit square; other explorer settings use defaults.
+    # with w=0.25 and one pass on the unit square, matching the paper.
     return Pigeons.pigeons(
         target=target,
         seed=seed,

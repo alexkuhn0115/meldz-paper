@@ -1,8 +1,8 @@
 # Verification and reruns
 
 This is a reorganization of the clean finalized workflow into eight numbered
-scripts and shared helpers. It uses MELDz 0.2.0, commit `5560b43`, with the same
-model defaults and intentional experimental alternatives as the previous copy.
+scripts and shared helpers. It uses MELDz 0.2.0, commit `99b56c3`.
+The package pin and numerical checks are described below.
 
 The previous workflow passed 147 package tests and bounded checks of fitting,
 CWT/template comparisons, simulations, predictive checks, integration adapters,
@@ -83,9 +83,43 @@ manifest records the tested Julia environment.
 All 24 Python checks pass, including the updated launcher paths and declared
 seeds/rounds. A fresh two-round toy comparison against the previously committed
 bridge produced identical samples, stepping-stone estimates, likelihood-call
-counts and round trips. The configured explorer retains w=0.25 and the package's
-default three passes. Chains, production rounds, serial execution and recorders
+counts and round trips. Those checks used w=0.25 and the package's default
+three passes. The reproduction code now uses one pass to match the reported
+paper benchmarks; chains, production rounds, serial execution and recorders
 are unchanged. A one-round synthetic-spectrum check exercised the complete
 Julia entry and exported finite evidence and normalized physical-coordinate
 samples. These are plumbing/parity checks; the production paper benchmarks were
 not rerun.
+
+
+## Current package pin (11 December 2026)
+
+The workflow now pins MELDz commit `99b56c33ffa3b353da24919e756bf9a350a72cd2`
+(version 0.2.0). Source checksums cover all eight Python modules in `meldz/`,
+including plotting and quadrature. The README installs this exact Git revision.
+
+Compared with the previous pin (`5560b43`):
+
+- All 26 paper-workflow tests and all 133 current package tests passed.
+- Full primary redshift and free-feature grids were evaluated with both versions
+  for observed spectra 02896, 01168 and 02585. The model setups, estimated
+  variances, selected models, detection decisions, conditional MAP redshifts and
+  99.73% HPD endpoints were unchanged. The selected models were MZ, MF and MD,
+  respectively.
+- Across these fits, the largest absolute difference in an integrated log
+  evidence was 2.87e-5; posterior model probabilities differed by at most
+  4.66e-10. Unseeded multivariate-normal probability calculations introduce
+  small differences in grid values and posterior weights.
+- With the multivariate-normal calculation seeded identically for each
+  evaluation, all 405 tested marginalized log likelihoods matched exactly.
+  These covered the three spectra, nine redshifts, three widths, and the primary,
+  intensity-scale, background-basis, cell-averaging and no-Balmer settings.
+  Model setups also matched exactly across these settings.
+- Thirty seeded predictive draws under each of the four models were compared
+  for each spectrum. Conditional mean draws agreed to within 1.2e-13.
+
+These checks support compatibility with the current package; they are not a
+full-cohort or full-simulation rerun and do not replace the manuscript results.
+Existing saved fits retain their original package fingerprint. Use a fresh
+results directory for new runs against this pin rather than changing that
+fingerprint or overwriting the saved fits.

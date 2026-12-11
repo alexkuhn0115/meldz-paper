@@ -1,14 +1,15 @@
 {
   "version": "0.2.0",
-  "commit": "5560b439ea3379811235cc73dd7df7bbbdb85da7",
+  "commit": "99b56c33ffa3b353da24919e756bf9a350a72cd2",
   "repository": "https://github.com/alexkuhn0115/meldz",
   "source_sha256": {
-    "__init__.py": "9788a80a85b024eb1db3cdd5bfdb218df93c08790a6ffd26aab9384fcf0a9329",
-    "model.py": "0fa33ca13fb4f7ffd9fdf18748842c1e538580b2c467cff8ecdfb848d7095e35",
-    "presets.py": "b631b35c4f2161f1014576346b78d3c046043a754ec43c161a14df61ca61d0cb",
-    "model_comparison.py": "2e0bc48e825a363e2fd522c8eb2dedddb00c44a11c54b86da2d440abd37365c4",
-    "diagnostics.py": "85b14e21afd4ceea3f76a0dbbaa19dc5a19ce649ce47ac3aacdaf02215ffdedc",
-    "io.py": "985b4439388b6677e849a9885e41fdb320efca177b9d6b4c4aa25d268f32acd7",
-    "quadrature.py": "bfbb57897a6c24737cf7e6ed4bb778ab0a24a2bd26f9248021243aba44f4159c"
+    "__init__.py": "df61c243ad691529eee670e85dfdcf8bb19607fb77c585f54c3959cbe38bbefb",
+    "diagnostics.py": "2c19011a2df7674cda62845bf452d45801dd4122c08e19a0fcef61e71cfa2891",
+    "io.py": "3456db5bf5846238b68c5a01a505b6c4e636f7a70fc29e057e549433b51ccee0",
+    "model.py": "7b142599adf309e26a3152b51bc6df09b2d03a29c97a049fb7e5c10efe10dda3",
+    "model_comparison.py": "33d84278f1e63101a66be3495f7a0fb3944312c36f75356dabb944c809df6036",
+    "plotting.py": "8c5e36055a86474df93e6915ae09413b8ed7f90711ab07cb7742d09fcd4a9ac5",
+    "presets.py": "2ed3ffe46781f3d21e5c3f3c5d51180ef1b513a9a4fb622706b48590a1686e3f",
+    "quadrature.py": "f8d01bc81e84ac4ddbc8a090386524b068f649657ac8a5e66345e2ab816ae6e4"
   }
 }

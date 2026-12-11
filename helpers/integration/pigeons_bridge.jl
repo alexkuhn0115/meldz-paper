@@ -33,8 +33,8 @@ function (::UnitSquareReference)(unit_coordinates::AbstractVector)
 end
 
 Pigeons.default_reference(::Target) = UnitSquareReference()
-# The interval size suits [0,1] coordinates. Pass count uses the package default.
-Pigeons.default_explorer(::Target) = Pigeons.SliceSampler(w=0.25)
+# Match the reported benchmark: one pass through the unit-square coordinates.
+Pigeons.default_explorer(::Target) = Pigeons.SliceSampler(w=0.25, n_passes=1)
 Pigeons.initialization(::Target, rng::AbstractRNG, ::Int) = rand(rng, 2)
 
 function Pigeons.sample_iid!(::UnitSquareReference, replica, shared)

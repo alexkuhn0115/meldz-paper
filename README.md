@@ -25,13 +25,13 @@ computational settings are written in script 07. Edit shared choices in
 
 ## Setup and data
 
-Use Python 3.11. Create the environment, then install the separate finalized
-MELDz checkout (version 0.2.0, commit `5560b43`):
+Use Python 3.11. Create the environment, then install the pinned MELDz
+revision (version 0.2.0, commit `99b56c3`):
 
 ```sh
 conda env create -f environment.yml
 conda activate meldz-paper
-python -m pip install -e /path/to/meldz-finalized
+python -m pip install "meldz @ git+https://github.com/alexkuhn0115/meldz.git@99b56c33ffa3b353da24919e756bf9a350a72cd2"
 ```
 
 The source revision and checksums are recorded in `data/package_version.json`.
