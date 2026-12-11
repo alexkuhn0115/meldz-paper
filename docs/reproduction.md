@@ -33,22 +33,19 @@ subject to the relevant data permissions.
 
 ### Independent COSMOS matches
 
-Supply the unique-source FITS catalog and survey lookup from the first release
-of the COSMOS spectroscopic compilation, Khostovan et al. (2026), ApJS 282, 6
-([DOI](https://doi.org/10.3847/1538-4365/ae1cb9)). Set `COSMOS_CATALOG` and
-`COSMOS_SURVEYS` in `settings.py`.
+To reproduce the external redshift comparison, download the unique-source FITS
+catalog and accompanying survey list from the
+[COSMOS data repository](https://github.com/cosmosastro/speczcompilation/tree/main/specz_compilation).
+Use the first release of Khostovan et al. (2026;
+[DOI](https://doi.org/10.3847/1538-4365/ae1cb9)) and save the files as
+`inputs/cosmos_unique.fits` and `inputs/cosmos_surveys.txt`, respectively. Then run:
 
-Script 03 (`--method external`) reads target RA/DEC from the spectral FITS
-headers and writes normalized `positions.csv` and `cosmos.csv` under
-`results/external-inputs/`. It retains catalog provenance, marks quality flags
-3 and 4 as reliable, and excludes PASSAGE- or NIRISS-derived measurements from
-independent validation.
+```sh
+python scripts/03_compare_methods.py --method external
+```
 
-Matching uses a 0.3-arcsecond radius. An evaluable match requires exactly one
-candidate, no catalog entry shared with another analyzed galaxy, reliable
-independent provenance, and `0 < z_spec <= 4`. The output retains excluded and
-ambiguous cases with an explicit `evaluable` indicator. External matches are
-needed only for independent validation, not for fitting or simulations.
+The script matches the PASSAGE galaxies to reliable, independent spectroscopic
+redshifts using the criteria described in Supplement A, Section S.8.1.
 
 ## Computational setup
 
