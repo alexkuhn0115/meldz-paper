@@ -115,12 +115,4 @@ separately from conditional fits and is not exported by script 08.
 | Supplement C | Primary fits, prepared spectra, modal PPCs | `spectrum-atlas.pdf` |
 | Supplement D | This repository and pinned MELDz | Source plus separately supplied data/results |
 
-Script 08 writes outputs under `results/report/` and records computational-study
-coverage in `computational_coverage.csv`. CSVs retain the underlying counts,
-denominators and uncertainty summaries. Template fitting has no detection rule
-or control false-positive rate.
-
-MAP agreement uses the strict tolerance `0.01 * (1 + z_reference)`. HPD
-agreement means intersection with that neighborhood; exact containment means
-containing the reference value itself. Paired sensitivity comparisons use
-spectra detected under both settings.
+Script 08 writes tables, figures, and catalogs to `results/report/`.
