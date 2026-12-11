@@ -3,16 +3,13 @@
 - [Data inputs](#data-inputs)
 - [Computational setup](#computational-setup)
 - [Results map](#results-map)
-- [Verification](#verification)
 
 ## Data inputs
 
 ### PASSAGE spectra
 
-Supply the combined Par028 `spec1D.fits` products used by Huberty et al. (2026)
-and set `RAW_SPECTRA` in `settings.py` (or the `PASSAGE_SPECTRA` environment
-variable). Image reduction and extraction precede this analysis; observed
-spectra and raw images are not bundled.
+Before running script 01, place the Par028 Grizli-extracted `spec1D.fits` files
+used in the PASSAGE analysis in `inputs/spectra/`.
 
 `data/cohort.csv` identifies the 3,392 spectra, including 279 expert selections,
 and records filenames, FITS checksums, selection labels, quality flags and
@@ -202,55 +199,3 @@ MAP agreement uses the strict tolerance `0.01 * (1 + z_reference)`. HPD
 agreement means intersection with that neighborhood; exact containment means
 containing the reference value itself. Paired sensitivity comparisons use
 spectra detected under both settings.
-
-See [verification](#verification) for the scope of completed checks and
-differences between regenerated outputs and the submitted results.
-
-## Verification
-
-The workflow pins MELDz 0.2.0 at commit
-`99b56c33ffa3b353da24919e756bf9a350a72cd2`. The installation command is in the
-README; `data/package_version.json` records checksums for all eight package
-modules. New fits verify these checksums and record their configuration and
-input fingerprint. Use a fresh results directory when changing the package pin
-or analysis settings; existing fits retain their original fingerprints.
-
-### Completed checks
-
-As of 11 December 2026:
-
-- All 26 workflow tests and 133 package tests passed. Workflow tests use
-  synthetic measurements and cover numerical rules, saved-fit integrity,
-  reweighting, variance integration, matching and the numbered entry points.
-- Full-grid fits using the current and previously pinned package were compared
-  for 02896, 01168 and 02585. Model setups, estimated variances, selected models,
-  detection decisions, MAP redshifts and 99.73% HPD endpoints were unchanged.
-  The largest integrated log-evidence difference was 2.87e-5; posterior model
-  probabilities differed by at most 4.66e-10.
-- All 405 likelihood evaluations with identical multivariate-normal random
-  seeds matched exactly, covering the primary specification and four
-  sensitivity settings. Thirty seeded predictive draws per model and spectrum
-  agreed in conditional means within 1.2e-13.
-- Julia confirmed the reported Pigeons explorer settings, `w=0.25` and
-  `n_passes=1`.
-
-Run the workflow checks with:
-
-```sh
-python -m unittest discover -s tests
-```
-
-### Reproduction scope
-
-These checks establish compatibility and selected numerical agreement, not a
-full rerun of the 3,392-spectrum analysis, simulations, sensitivity studies,
-predictive checks or computational benchmarks. Fresh-environment installation
-also requires independent verification. Sampler interface checks alone do not
-establish convergence on the astronomical targets.
-
-The workflow uses the finalized model throughout. Supplement A, Section S.5,
-explicitly retains earlier doublet-prior allocations for the published
-integration and variance-integration benchmarks. Numerical results can also
-vary slightly because of finite simulation samples and randomized
-multivariate-normal probability calculations. Generated figures may differ in
-layout from the submitted versions.

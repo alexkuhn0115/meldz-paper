@@ -46,8 +46,9 @@ conda env create -f environment-cwt.yml
 conda activate meldz-paper-cwt
 ```
 
-Supply the spectra and external catalog separately and set their paths in
-`settings.py`; see [data inputs](docs/reproduction.md#data-inputs). No observed spectra are included.
+Before running script 01, place the Par028 Grizli-extracted `spec1D.fits` files
+used in the PASSAGE analysis in `inputs/spectra/`. The external catalog needed
+for spectroscopic matching is described under [data inputs](docs/reproduction.md#data-inputs).
 Generated outputs are written to `results/`, which is excluded from Git.
 
 ## Run the analysis
@@ -108,10 +109,6 @@ retain earlier doublet-prior allocations, as noted in Supplement A, Section S.5.
 ```sh
 python -m unittest discover -s tests
 ```
-
-[Verification](docs/reproduction.md#verification) summarizes the completed checks and the
-limits of reproduction: this unified workflow has not been rerun in full to
-replace the manuscript results.
 
 ## Third-party components
 
