@@ -1,7 +1,9 @@
 # MELDz paper analyses
 
-This repository provides the analyses for the MELDz paper, organized into eight
-numbered scripts. The statistical model is implemented in the separate
+This repository provides analysis scripts for Kuhn et al. (2026),
+[*Bayesian emission-line detection and galaxy redshift estimation for large-scale
+surveys*](https://arxiv.org/abs/2603.24715). The workflow is organized into eight
+numbered scripts; the statistical model is implemented in the separate
 [`meldz` package](https://github.com/alexkuhn0115/meldz).
 
 ```text
@@ -140,4 +142,4 @@ distributed with [Grizli](https://github.com/gbrammer/grizli). The template arra
 and accompanying software license are included under `helpers/competitors/assets/`.
 
 References for these methods and the integration algorithms are given in the
-manuscript.
+paper linked above.
