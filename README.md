@@ -79,21 +79,25 @@ package pin; the `MELDZ_RESULTS` environment variable overrides the results root
 
 ```sh
 # Main data and fits
+conda activate meldz-paper
 python scripts/01_prepare_data.py
 python scripts/02_fit_models.py
 python scripts/03_compare_methods.py --method template
 python scripts/03_compare_methods.py --method external
-# In the CWT environment: primary and SNR 7/10 comparisons
+# CWT-LS: primary and SNR 7/10 comparisons
+conda activate meldz-paper-cwt
 python scripts/03_compare_methods.py --method cwt
 
 # Simulations: generate once in an empty directory, then fit each method
+conda activate meldz-paper
 python scripts/04_run_simulations.py --part generate
 python scripts/04_run_simulations.py --part fit --method meldz
 python scripts/04_run_simulations.py --part fit --method template
-# In the CWT environment:
+conda activate meldz-paper-cwt
 python scripts/04_run_simulations.py --part fit --method cwt
 
 # Sensitivity and predictive checks
+conda activate meldz-paper
 python scripts/05_check_sensitivity.py
 python scripts/06_predictive_checks.py --part modal
 python scripts/06_predictive_checks.py --part conditional
@@ -101,15 +105,17 @@ python scripts/06_predictive_checks.py --part priors
 python scripts/06_predictive_checks.py --part illustration
 
 # Computational comparisons
+conda activate meldz-paper
 python scripts/07_computational_comparisons.py --part integration
 python scripts/07_computational_comparisons.py --part variance
 python scripts/07_computational_comparisons.py --part pigeons
 python scripts/07_computational_comparisons.py --part timing --method meldz
 python scripts/07_computational_comparisons.py --part timing --method template
-# In the CWT environment:
+conda activate meldz-paper-cwt
 python scripts/07_computational_comparisons.py --part timing --method cwt
 
 # Tables, figures, redshift catalog and fitted-spectrum diagnostics
+conda activate meldz-paper
 python scripts/08_make_tables_and_figures.py
 ```
 

@@ -39,7 +39,7 @@ def fit_competitor(data, output, method, workers=8, snr_threshold=5.0):
         from .cwt_inventory import matched_inventory
 
         if not hasattr(__import__("scipy.signal", fromlist=["ricker"]), "ricker"):
-            raise RuntimeError("Run CWT-LS in environment-cwt.yml (SciPy 1.13)")
+            raise RuntimeError("Run CWT-LS in environment-cwt.yml (SciPy 1.14.1)")
         filters = {
             name: adapter.Spectrum(
                 g.wavelength.to_numpy() * 1e4, g.flux.to_numpy(), g.err.to_numpy()

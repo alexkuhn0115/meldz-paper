@@ -65,7 +65,7 @@ function main(args=ARGS)
         variance,
         cdf_options,
         max_calls=4000000,
-        max_seconds=7200.0,
+        max_seconds=28800.0,
     )
     target = Target(python_target, numpy)
 
