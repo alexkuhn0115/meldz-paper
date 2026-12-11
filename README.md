@@ -1,11 +1,11 @@
 # MELDz paper analyses
 
-Read the scripts in numerical order. Each script shows the inputs, choices,
-analysis loops and outputs for that part of the paper. The statistical model
-itself is implemented in the separate `meldz` package.
+This repository provides the analyses for the MELDz paper, organized into eight
+numbered scripts. The statistical model is implemented in the separate
+[`meldz` package](https://github.com/alexkuhn0115/meldz).
 
 ```text
-settings.py                  paths and primary analysis choices
+settings.py                  paths and primary analysis settings
 scripts/01_prepare_data.py
 scripts/02_fit_models.py
 scripts/03_compare_methods.py
@@ -18,15 +18,14 @@ helpers/                     fitting, scoring, plotting and competitor routines
 data/                        cohort labels, study panels and package version
 ```
 
-There is no paper package to install and no general command dispatcher. Run the
-scripts from this directory. Sensitivity alternatives are written in script 05;
-computational settings are written in script 07. Edit shared choices in
-`settings.py`. Do not change `meldz` internals for a paper-specific alternative.
+Run the numbered scripts from the repository root. Shared paths and analysis
+settings are defined in `settings.py`; sensitivity alternatives and computational
+comparison settings are specified in scripts 05 and 07, respectively.
 
 ## Setup and data
 
-Use Python 3.11. Create the environment, then install the pinned MELDz
-revision (version 0.2.0, commit `99b56c3`):
+Use Python 3.11. Create the environment and install the pinned MELDz revision
+(version 0.2.0, commit `99b56c3`):
 
 ```sh
 conda env create -f environment.yml
@@ -34,24 +33,29 @@ conda activate meldz-paper
 python -m pip install "meldz @ git+https://github.com/alexkuhn0115/meldz.git@99b56c33ffa3b353da24919e756bf9a350a72cd2"
 ```
 
-The source revision and checksums are recorded in `data/package_version.json`.
-The `requirements*.txt` files record dependency versions. Optional integration
-methods use `requirements-integration.txt`. CWT-LS needs the separate
-`environment-cwt.yml` environment because the released detector uses an older
-SciPy wavelet interface; it does not need MELDz installed.
+The package revision and source checksums are recorded in
+`data/package_version.json`; dependency versions are listed in
+`requirements*.txt`. Optional integration dependencies are described in
+[computational setup](docs/reproduction.md#computational-setup).
 
-Supply spectra and the external catalog separately, then edit their paths in
-`settings.py`. No observed spectra are included. See [data inputs](docs/data.md)
-and [sharing notes](docs/sharing.md) before making the repository public.
-Generated files go in `results/`, which is excluded from Git.
+CWT-LS uses a separate environment for the released detector's older SciPy
+wavelet interface:
+
+```sh
+conda env create -f environment-cwt.yml
+conda activate meldz-paper-cwt
+```
+
+Supply the spectra and external catalog separately and set their paths in
+`settings.py`; see [data inputs](docs/reproduction.md#data-inputs). No observed spectra are included.
+Generated outputs are written to `results/`, which is excluded from Git.
 
 ## Run the analysis
 
-Without `--objects`, cohort-wide steps use the full declared sample. Start with
-steps 01 and 02 on `--objects 02896` to check an installation. Scripts can read
-saved results without rerunning earlier computations. Per-object fits resume
-when the inputs and settings match. Use a new results directory for a changed
-scientific specification; `MELDZ_RESULTS` can override the results root.
+The commands below run the full analysis. For an installation check, begin with
+scripts 01 and 02 using `--objects 02896`. Fits resume when their inputs and
+settings match. Use a new results directory when changing the configuration or
+package pin; the `MELDZ_RESULTS` environment variable overrides the results root.
 
 ```sh
 # Main data and fits
@@ -59,7 +63,7 @@ python scripts/01_prepare_data.py
 python scripts/02_fit_models.py
 python scripts/03_compare_methods.py --method template
 python scripts/03_compare_methods.py --method external
-# In the CWT environment: runs the primary and SNR 7/10 checks
+# In the CWT environment: primary and SNR 7/10 comparisons
 python scripts/03_compare_methods.py --method cwt
 
 # Simulations: generate once in an empty directory, then fit each method
@@ -76,7 +80,7 @@ python scripts/06_predictive_checks.py --part conditional
 python scripts/06_predictive_checks.py --part priors
 python scripts/06_predictive_checks.py --part illustration
 
-# Computational comparisons; see docs/computing.md for optional dependencies
+# Computational comparisons; optional dependencies are listed in docs/reproduction.md#computational-setup
 python scripts/07_computational_comparisons.py --part integration
 python scripts/07_computational_comparisons.py --part variance
 python scripts/07_computational_comparisons.py --part pigeons
@@ -85,31 +89,56 @@ python scripts/07_computational_comparisons.py --part timing --method template
 # In the CWT environment:
 python scripts/07_computational_comparisons.py --part timing --method cwt
 
-# Tables, figures, redshift catalog and spectrum atlas
+# Tables, figures, redshift catalog and fitted-spectrum diagnostics
 python scripts/08_make_tables_and_figures.py
 ```
 
-Script 08 lists optional studies whose results are not present. Cohort analyses
-require complete supplied fits; optional computational runs can be partial and
-are labeled in `computational_coverage.csv`. `--partial` permits an explicitly marked small
-primary preview. Prior-profile and illustration figures are written by script
-06; the other figures and tables are written by script 08. The
-[results map](docs/results.md) covers every main and supplementary analysis.
-Human inspection judgments are recorded separately; they are not automated truth.
+Script 08 reads saved results and identifies missing optional studies. Cohort
+summaries require complete inputs; `--partial` produces a labeled primary
+preview. Computational-study coverage is recorded in `computational_coverage.csv`.
+Script 06 produces the prior-profile and illustrative posterior figures; script
+08 produces the remaining outputs listed in the [results map](docs/reproduction.md#results-map).
 
-Pigeons is part of script 07 alongside the other comparisons. Its readable
-Julia entry, bridge and dependency environment are under `helpers/integration/`.
+The workflow uses the finalized model throughout, including in the integration
+benchmarks. The manuscript's integration and variance-integration comparisons
+retain earlier doublet-prior allocations, as noted in Supplement A, Section S.5.
 
-The computational comparisons use the finalized model throughout. They do not
-retain earlier prior allocations or a separate dip-model update stage. Cluster
-execution is optional; it is not needed to understand or run the scripts.
-
-## Checks
+## Verification
 
 ```sh
 python -m unittest discover -s tests
 ```
 
-See [verification](docs/verification.md) for executed checks and remaining full
-reruns. This copy reorganizes the workflow; it does not replace the manuscript's
-results with a new full analysis. The source layout is the numbered-script version; local inputs and results are kept separately.
+[Verification](docs/reproduction.md#verification) summarizes the completed checks and the
+limits of reproduction: this unified workflow has not been rerun in full to
+replace the manuscript results.
+
+## Third-party components
+
+MELDz is installed separately at the revision recorded in
+`data/package_version.json`.
+
+### PASSAGE detector and fitter
+
+`helpers/competitors/vendor/` contains code from
+[jwstwfss/line-finding](https://github.com/jwstwfss/line-finding), commit
+`e88e95ba7181e6625db2bfb83944e412dca18d14`, by Alaina Henry, Marc Rafelski and
+Kalina Nedkova. Source hashes and attribution are preserved in `vendor/SOURCE.md`
+and the MIT license in `vendor/LICENSE.txt` and `licenses/PASSAGE_LICENSE`.
+The local adapter restricts fitting to the study's 15 emission lines and supplies
+the same one-dimensional measurements used by MELDz, retaining the released
+fast-fit conventions.
+
+### Grizli template library
+
+`helpers/competitors/assets/` contains twelve FSPS-derived continuum templates
+and four emission-line complexes exported from
+[Grizli](https://github.com/gbrammer/grizli) with `fsps_templates=True`,
+`line_complexes=True`, and `fwhm=400`. Arrays, names, normalizations and the
+Grizli MIT license are included. Cite Grizli and the FSPS references given in
+the manuscript when using these components. Template redistribution terms
+require separate confirmation from the software license.
+
+Dynesty, Particles, Pigeons and PythonCall retain their respective licenses and
+citations. The repository's software license does not confer redistribution
+rights for observational data, catalog metadata or third-party templates.
