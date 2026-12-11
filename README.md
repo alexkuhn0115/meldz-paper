@@ -123,6 +123,14 @@ The workflow uses the finalized model throughout, including in the integration
 benchmarks. The manuscript's integration and variance-integration comparisons
 retain earlier doublet-prior allocations, as noted in Supplement A, Section S.5.
 
+## Supplementary results
+
+- Supplement B: [Redshift catalog (PDF)](supplements/supplement_B.pdf) and
+  [model probabilities and redshift summaries (CSV)](supplements/aoas_catalog.csv).
+  The PDF lists the 225 reported detections; the CSV covers all 3,392 spectra.
+- Supplement C: [Spectrum fits and diagnostics (PDF, 20 MB)](supplements/supplement_C.pdf)
+  for the 225 reported detections and 109 expert-selected non-detections.
+
 ## Verification
 
 ```sh
