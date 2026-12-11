@@ -1,4 +1,4 @@
-# MELDz paper analyses
+# Reproduction code: Bayesian emission-line detection and galaxy redshift estimation
 
 This repository provides analysis scripts for Kuhn et al. (2026),
 [*Bayesian emission-line detection and galaxy redshift estimation for large-scale
