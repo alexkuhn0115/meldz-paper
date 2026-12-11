@@ -35,8 +35,7 @@ python -m pip install "meldz @ git+https://github.com/alexkuhn0115/meldz.git@99b
 
 The package revision and source checksums are recorded in
 `data/package_version.json`; dependency versions are listed in
-`requirements*.txt`. Optional integration dependencies are described in
-[computational setup](docs/reproduction.md#computational-setup).
+`requirements*.txt`.
 
 CWT-LS uses a separate environment for the released detector's older SciPy
 wavelet interface:
@@ -50,6 +49,24 @@ Before running script 01, place the Par028 Grizli-extracted `spec1D.fits` files
 used in the PASSAGE analysis in `inputs/spectra/`. The external catalog needed
 for spectroscopic matching is described under [data inputs](docs/reproduction.md#data-inputs).
 Generated outputs are written to `results/`, which is excluded from Git.
+
+### Optional computational dependencies
+
+For the Python integration comparisons, install the additional dependencies in
+the main environment:
+
+```sh
+conda activate meldz-paper
+python -m pip install -r requirements-integration.txt
+```
+
+For Pigeons, install Julia and configure it to use the active Python environment:
+
+```sh
+export JULIA_PYTHONCALL_EXE="$(command -v python)"
+export JULIA_CONDAPKG_BACKEND=Null
+julia --project=helpers/integration/julia -e 'using Pkg; Pkg.instantiate()'
+```
 
 ## Run the analysis
 
@@ -81,7 +98,7 @@ python scripts/06_predictive_checks.py --part conditional
 python scripts/06_predictive_checks.py --part priors
 python scripts/06_predictive_checks.py --part illustration
 
-# Computational comparisons; optional dependencies are listed in docs/reproduction.md#computational-setup
+# Computational comparisons
 python scripts/07_computational_comparisons.py --part integration
 python scripts/07_computational_comparisons.py --part variance
 python scripts/07_computational_comparisons.py --part pigeons

@@ -1,7 +1,6 @@
 # Reproduction guide
 
 - [Data inputs](#data-inputs)
-- [Computational setup](#computational-setup)
 - [Results map](#results-map)
 
 ## Data inputs
@@ -46,77 +45,6 @@ python scripts/03_compare_methods.py --method external
 
 The script matches the PASSAGE galaxies to reliable, independent spectroscopic
 redshifts using the criteria described in Supplement A, Section S.8.1.
-
-## Computational setup
-
-Script 07 specifies the integration methods, settings and seeds. The integration
-examples are 02896, 01675 and 02263, with seeds 101, 202 and 303 for stochastic
-methods. All methods use the analytically marginalized MZ likelihood and the
-stored primary variance. These are conditional integration benchmarks, not
-four-model detection analyses.
-
-### Python integration methods
-
-```sh
-python -m pip install -r requirements-integration.txt
-python scripts/07_computational_comparisons.py --part integration
-```
-
-Use `--methods primary_grid coarse_grid` to select comparisons. Each run uses a
-fresh process and records evidence, weighted posterior samples or nodes, runtime,
-evaluation count and peak process memory. Exceeding an evaluation or time limit
-raises an error rather than marking a run complete.
-
-The `--part variance` comparisons integrate over the proper log-uniform prior
-on sigma2 from 1e-4 to 1e4. Grid/GL rules cover this support with finer panels
-near the plug-in estimate, using 48 or 96 nominal variance nodes. Fine GL uses
-64,000 redshift-width evaluations per variance node; static Dynesty integrates
-all three parameters.
-
-### Pigeons parallel tempering
-
-Use the same Python environment for Julia/PythonCall and the main analysis:
-
-```sh
-export JULIA_PYTHONCALL_EXE="$(command -v python)"
-export JULIA_CONDAPKG_BACKEND=Null
-julia --project=helpers/integration/julia -e 'using Pkg; Pkg.instantiate()'
-python scripts/07_computational_comparisons.py --part pigeons
-```
-
-The sampler call is in `helpers/integration/pigeons.jl`; the adjacent bridge
-connects the uniform unit-square reference to the Python likelihood. The Python
-output helper maps samples back to redshift and width. The Julia manifest
-records the environment tested with Julia 1.12.6 and Pigeons 0.4.11.
-
-Runs use ten chains, ten rounds, serial execution, and a slice explorer with
-`w=0.25` and `n_passes=1`, matching the reported benchmarks. Inspect round trips,
-directional evidence estimates and agreement across seeds before interpreting
-convergence. The entry point also accepts prepared CSV, primary-fit directory,
-output directory, and optional seed and round count as positional arguments;
-use `julia --project=helpers/integration/julia helpers/integration/pigeons.jl --help`.
-
-### Timing and subset runs
-
-The timing comparison uses `data/timing_panel.csv`: 20 uniformly sampled
-spectra, each fitted in a fresh process. MELDz includes variance estimation and
-all four models. MELDz and template fitting use eight workers; CWT-LS uses one.
-Existing timing fits are rejected. CWT times are summarized separately for
-detections and non-detections because only detections proceed to least squares.
-Hardware and worker allocations should accompany reported timings.
-
-Most fitting scripts accept `--objects`; script 04 interprets these as
-simulation-source IDs and fits all cases for those sources. Use a separate
-results directory for previews:
-
-```sh
-MELDZ_RESULTS=/path/to/preview python scripts/02_fit_models.py --objects 02896 --workers 1
-```
-
-Cluster jobs can process disjoint object lists under the site's scheduler.
-Generate the simulation registry once, before launching parallel fits. Script 08
-records method/object/seed coverage in `computational_coverage.csv`, including
-partial computational studies.
 
 ## Results map
 
